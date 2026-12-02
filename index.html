@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quokka Quest: Present Perfect Interactive Adventure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #74b9ff 0%, #a8e6cf 45%, #38ada9 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* ==================== ANIMACIONES DEL QUOKKA Y ENTORNO ==================== */
+        @keyframes floatIdle {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(1deg); }
+        }
+
+        @keyframes jumpJoy {
+            0% { transform: translateY(0) scale(1, 1); }
+            20% { transform: translateY(6px) scale(1.09, 0.91); }
+            50% { transform: translateY(-32px) scale(0.94, 1.07); }
+            80% { transform: translateY(4px) scale(1.04, 0.96); }
+            100% { transform: translateY(0) scale(1, 1); }
+        }
+
+        @keyframes wobbleSad {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            20% { transform: translateX(-10px) rotate(-6deg); }
+            40% { transform: translateX(10px) rotate(6deg); }
+            60% { transform: translateX(-7px) rotate(-4deg); }
+            80% { transform: translateX(7px) rotate(4deg); }
+        }
+
+        @keyframes chewHappy {
+            0%, 100% { transform: scale(1, 1) translateY(0); }
+            25% { transform: scale(1.05, 0.95) translateY(3px); }
+            50% { transform: scale(0.97, 1.03) translateY(-2px); }
+            75% { transform: scale(1.04, 0.96) translateY(2px); }
+        }
+
+        @keyframes wavePaw {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-18deg); }
+            75% { transform: rotate(15deg); }
+        }
+
+        @keyframes blinkEyes {
+            0%, 92%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.08); }
+        }
+
+        @keyframes flamePulse {
+            0%, 100% { transform: scale(1) rotate(-2deg); }
+            50% { transform: scale(1.2) rotate(3deg); }
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.88) translateY(14px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes cloudDrift {
+            0% { transform: translateX(-120px); }
+            100% { transform: translateX(110vw); }
+        }
+
+        @keyframes pollenFloat {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0.4; }
+            50% { transform: translateY(-22px) translateX(12px); opacity: 0.95; }
+        }
+
+        @keyframes heartRise {
+            0% { opacity: 1; transform: translateY(0) scale(0.6); }
+            100% { opacity: 0; transform: translateY(-75px) scale(1.3); }
+        }
+
+        .quokka-idle { animation: floatIdle 3s ease-in-out infinite; transform-origin: bottom center; }
+        .quokka-jump { animation: jumpJoy 0.65s cubic-bezier(0.28, 0.84, 0.42, 1); transform-origin: bottom center; }
+        .quokka-sad { animation: wobbleSad 0.55s ease-in-out; transform-origin: bottom center; }
+        .quokka-chew { animation: chewHappy 0.45s ease-in-out 3; transform-origin: bottom center; }
+        .quokka-paw { transform-origin: 185px 215px; animation: wavePaw 2.2s ease-in-out infinite; }
+        .quokka-eyes { transform-origin: center 115px; animation: blinkEyes 4.2s infinite; }
+        .streak-flame { animation: flamePulse 0.85s ease-in-out infinite; display: inline-block; }
+        .card-animate { animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        .floating-heart {
+            position: absolute;
+            pointer-events: none;
+            font-size: 1.5rem;
+            animation: heartRise 1.1s ease-out forwards;
+            z-index: 50;
+        }
+
+        /* Botones táctiles con relieve 3D */
+        .btn-3d {
+            transition: all 0.12s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        /* Piedras mágicas para construir oraciones */
+        .word-stone {
+            transition: all 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+            box-shadow: 0 4px 0 #94a3b8;
+        }
+        .word-stone:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #64748b;
+        }
+        .word-stone:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #64748b;
+        }
+
+        /* Confeti */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -15px;
+            z-index: 9999;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+        @keyframes confettiFall {
+            to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-between text-slate-800">
+
+    <!-- ==================== ESCENARIO DECORATIVO VIVO (ROTTNEST ISLAND) ==================== -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <!-- Rayos de sol cálidos -->
+        <div class="absolute inset-0" style="background: radial-gradient(circle at 20% 5%, rgba(255, 250, 210, 0.75) 0%, rgba(255,255,255,0) 60%);"></div>
+
+        <!-- Nubes flotantes -->
+        <div class="absolute top-12 left-0 opacity-80 text-white text-6xl" style="animation: cloudDrift 48s linear infinite;">☁️</div>
+        <div class="absolute top-28 left-0 opacity-65 text-white text-5xl" style="animation: cloudDrift 65s linear infinite; animation-delay: -22s;">☁️</div>
+
+        <!-- Partículas mágicas / Polen del bosque -->
+        <div class="absolute top-1/4 left-1/4 w-2.5 h-2.5 rounded-full bg-yellow-200 shadow-sm" style="animation: pollenFloat 4s ease-in-out infinite;"></div>
+        <div class="absolute top-1/3 right-1/4 w-2 h-2 rounded-full bg-amber-100 shadow-sm" style="animation: pollenFloat 5.2s ease-in-out infinite 1s;"></div>
+        <div class="absolute bottom-1/3 left-1/3 w-3 h-3 rounded-full bg-emerald-100 shadow-sm" style="animation: pollenFloat 4.6s ease-in-out infinite 2s;"></div>
+
+        <!-- Colinas y vegetación ilustrada al fondo -->
+        <svg class="absolute bottom-0 left-0 w-full h-52 md:h-72" viewBox="0 0 1440 320" preserveAspectRatio="none">
+            <path fill="#2ecc71" opacity="0.55" d="M0,192L80,186.7C160,181,320,171,480,181.3C640,192,800,224,960,218.7C1120,213,1280,171,1360,149.3L1440,128L1440,320L1360,320C1280,320,1120,320,960,320C800,320,640,320,480,320C320,320,160,320,80,320L0,320Z"></path>
+            <path fill="#218c74" d="M0,224L60,213.3C120,203,240,181,360,186.7C480,192,600,224,720,218.7C840,213,960,171,1080,165.3C1200,160,1320,192,1380,208L1440,224L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z"></path>
+            <path fill="#1e6f5c" d="M0,265L90,255C180,245,360,225,540,235C720,245,900,285,1080,280C1260,275,1350,235,1440,215L1440,320L0,320Z"></path>
+            <!-- Flores decorativas -->
+            <circle cx="180" cy="275" r="6" fill="#ff7675"/><circle cx="180" cy="275" r="2.5" fill="#ffeaa7"/>
+            <circle cx="420" cy="260" r="7" fill="#ffeaa7"/><circle cx="420" cy="260" r="3" fill="#e17055"/>
+            <circle cx="980" cy="285" r="6" fill="#fd79a8"/><circle cx="980" cy="285" r="2.5" fill="#fff"/>
+            <circle cx="1260" cy="262" r="7" fill="#74b9ff"/><circle cx="1260" cy="262" r="3" fill="#ffeaa7"/>
+        </svg>
+    </div>
+
+    <!-- ==================== BARRA SUPERIOR (HEADER) ==================== -->
+    <header class="relative z-20 w-full max-w-6xl px-4 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2">
+        <!-- Logo -->
+        <div class="flex items-center gap-2.5 bg-white/90 backdrop-blur-md px-4 py-2 rounded-2xl shadow-md border-2 border-amber-700/30">
+            <span class="text-2xl">🤎</span>
+            <div>
+                <h1 class="text-base md:text-lg font-bold text-amber-900 leading-tight">Quokka Quest</h1>
+                <p class="text-xs font-bold text-emerald-700">Rottnest Island • Present Perfect</p>
+            </div>
+        </div>
+
+        <!-- Recursos Globales del Quokka (Hojas de Eucalipto y Felicidad) -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <!-- Hojas de Eucalipto (Moneda / Comida) -->
+            <div class="flex items-center gap-1.5 bg-emerald-50/95 backdrop-blur-md px-3.5 py-1.5 rounded-2xl shadow-md border-2 border-emerald-400" title="Hojas de Eucalipto ganadas para alimentar o vestir a Koko">
+                <span class="text-lg">🌿</span>
+                <span id="leaves-display" class="font-display font-bold text-lg text-emerald-800">5</span>
+                <span class="text-xs font-extrabold text-emerald-600 hidden sm:inline">Hojas</span>
+            </div>
+
+            <!-- Medidor de Felicidad de Koko -->
+            <div class="flex items-center gap-1.5 bg-pink-50/95 backdrop-blur-md px-3.5 py-1.5 rounded-2xl shadow-md border-2 border-pink-300" title="Nivel de cariño y energía de Koko">
+                <span class="text-lg">💖</span>
+                <div class="w-16 sm:w-20 h-3 bg-pink-200 rounded-full overflow-hidden">
+                    <div id="happiness-bar" class="h-full bg-gradient-to-r from-pink-400 to-rose-500 transition-all duration-300" style="width: 70%;"></div>
+                </div>
+            </div>
+
+            <!-- HUD en partida (oculto en el hábitat inicial) -->
+            <div id="hud-panel" class="hidden flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-1 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-md border-2 border-rose-200">
+                    <span id="lives-container" class="text-base sm:text-lg tracking-wider">❤️ (💖x2)</span>
+                </div>
+
+                <div id="streak-badge" class="flex items-center gap-1.5 bg-gradient-to-r from-amber-100 to-orange-100 px-3 py-1.5 rounded-2xl shadow-md border-2 border-orange-300 transition-all">
+                    <span id="streak-icon" class="text-xl">🔥</span>
+                    <div class="leading-none">
+                        <span id="streak-count" class="font-display font-bold text-lg text-orange-600">0</span>
+                        <span class="text-xs font-extrabold text-orange-800 uppercase ml-0.5">Racha</span>
+                    </div>
+                    <span id="multiplier-badge" class="ml-1 text-xs font-extrabold bg-orange-500 text-white px-2 py-0.5 rounded-full">1x</span>
+                </div>
+
+                <!-- Puntuación en partida -->
+                <div class="flex items-center gap-1.5 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-md border-2 border-amber-300">
+                    <span class="text-lg">⭐</span>
+                    <span id="score-display" class="font-display font-bold text-lg text-amber-900">0</span>
+                    <span class="text-xs font-extrabold text-amber-700 hidden sm:inline">pts</span>
+                </div>
+            </div>
+
+            <!-- Botón de Música de Fondo y Selector de Melodía -->
+            <div class="flex items-center bg-white/90 rounded-2xl shadow-md border-2 border-amber-300 overflow-hidden">
+                <button id="music-toggle" onclick="toggleMusic()" class="hover:bg-amber-50 px-3 py-2 text-xs sm:text-sm font-extrabold text-amber-900 flex items-center gap-1.5 transition active:scale-95 cursor-pointer" title="Activar/Pausar música de aventura">
+                    <span id="music-icon" class="text-base sm:text-lg">🎵</span>
+                    <span id="music-label" class="hidden sm:inline">Música: ON</span>
+                </button>
+                <button id="music-style-btn" onclick="cycleMusicStyle()" class="border-l-2 border-amber-200 hover:bg-amber-100 px-2.5 py-2 text-xs font-extrabold text-emerald-800 transition active:scale-95 cursor-pointer" title="Cambiar estilo de melodía">
+                    🎶 <span id="music-style-name">Isla</span>
+                </button>
+            </div>
+
+            <!-- Botón de Sonido -->
+            <button id="sound-toggle" onclick="toggleSound()" class="bg-white/90 hover:bg-white p-2.5 rounded-2xl shadow-md border-2 border-slate-200 text-xl transition active:scale-95 cursor-pointer" title="Activar/Desactivar efectos de sonido">
+                🔊
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENEDOR PRINCIPAL ==================== -->
+    <main class="relative z-10 w-full max-w-6xl px-4 py-2 flex-1 flex flex-col items-center justify-center">
+
+        <!-- ==================== PANTALLA 1: HÁBITAT INTERACTIVO + SELECCIÓN DE AVENTURA ==================== -->
+        <section id="start-screen" class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch card-animate">
+
+            <!-- COLUMNA IZQUIERDA: HÁBITAT DE KOKO EL QUOKKA (MASCOTA VIRTUAL DECORATIVA) -->
+            <div class="lg:col-span-5 bg-gradient-to-b from-amber-50/95 to-emerald-50/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-amber-700/30 p-5 flex flex-col items-center justify-between relative overflow-hidden">
+                <!-- Decoración superior del hábitat -->
+                <div class="w-full flex items-center justify-between z-10">
+                    <span class="bg-amber-800 text-amber-50 text-xs font-extrabold px-3 py-1 rounded-full shadow">
+                        🏝️ Hábitat de Koko
+                    </span>
+                    <span class="text-xs font-bold text-amber-900 bg-amber-200/80 px-2.5 py-1 rounded-full">
+                        ¡Haz clic en Koko para acariciarlo!
+                    </span>
+                </div>
+
+                <!-- Globo de diálogo interactivo -->
+                <div class="w-full bg-white border-2 border-amber-300 rounded-2xl p-3 mt-3 text-center relative shadow-sm z-10">
+                    <p id="habitat-speech" class="text-sm font-bold text-amber-950">
+                        ¡Hola! Soy Koko 🤎 Acierta retos en Present Perfect para ganar hojas de eucalipto y accesorios.
+                    </p>
+                    <div class="w-3 h-3 bg-white border-r-2 border-b-2 border-amber-300 rotate-45 absolute -bottom-2 left-1/2 -translate-x-1/2"></div>
+                </div>
+
+                <!-- Escenario del Quokka Clickable -->
+                <div id="habitat-quokka-zone" onclick="petQuokka(event)" class="relative w-56 h-56 sm:w-64 sm:h-64 my-2 flex items-center justify-center cursor-pointer group" title="¡Toca para acariciar a Koko!">
+                    <!-- Círculo de césped decorativo bajo Koko -->
+                    <div class="absolute bottom-3 w-48 h-14 bg-emerald-400/40 rounded-full border-2 border-emerald-500/30 group-hover:scale-105 transition-transform"></div>
+                    <div id="start-quokka-slot" class="w-full h-full z-10 transition-transform group-hover:scale-105"></div>
+                </div>
+
+                <!-- Controles de Cuidado y Personalización Decorativa -->
+                <div class="w-full bg-white/90 rounded-2xl p-3.5 border-2 border-amber-200 shadow-inner z-10">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <button onclick="feedQuokka()" class="btn-3d flex-1 py-2 px-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+                            <span>🌿</span> Alimentar (-1 Hoja)
+                        </button>
+                        <button onclick="petQuokka(event)" class="btn-3d flex-1 py-2 px-3 bg-pink-500 hover:bg-pink-600 text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+                            <span>🤎</span> Acariciar
+                        </button>
+                    </div>
+
+                    <!-- Armario de Accesorios Decorativos -->
+                    <div class="text-xs font-extrabold text-amber-900 uppercase tracking-wider mb-1.5 flex justify-between">
+                        <span>🎒 Accesorios de Koko:</span>
+                        <span class="text-emerald-700">Toca para equipar/desbloquear</span>
+                    </div>
+                    <div id="accessories-grid" class="grid grid-cols-4 gap-2">
+                        <!-- Generado por JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA: PANEL DE AVENTURAS Y MODOS DE JUEGO -->
+            <div class="lg:col-span-7 bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-emerald-400/50 p-6 md:p-7 flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                        <span class="bg-orange-100 text-orange-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full">
+                            🔥 Sistema de Racha Activo
+                        </span>
+                        <span class="bg-sky-100 text-sky-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full">
+                            🎮 4 Dinámicas Distintas
+                        </span>
+                    </div>
+
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2">
+                        Aventura del <span class="text-amber-700">Present Perfect</span>
+                    </h2>
+                    <p class="text-slate-600 text-sm md:text-base mb-5">
+                        Explora los senderos de Rottnest Island superando retos variados: construye oraciones, atrapa verbos en el aire, caza errores gramaticales y completa diálogos.
+                    </p>
+
+                    <!-- Selector de Dinámica o Expedición Mixta -->
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Elige tu modalidad de expedición:</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+                        <button onclick="selectMode('mixed')" id="mode-mixed" class="mode-btn p-3 rounded-2xl border-2 border-amber-600 bg-amber-50 flex items-center gap-3 text-left transition cursor-pointer">
+                            <span class="text-2xl bg-amber-200 p-2 rounded-xl">🗺️</span>
+                            <div>
+                                <div class="font-bold text-slate-800 text-sm">Expedición Mixta</div>
+                                <div class="text-xs text-slate-500">Las 4 dinámicas + Arcade</div>
+                            </div>
+                        </button>
+
+                        <button onclick="selectMode('builder')" id="mode-builder" class="mode-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-400 flex items-center gap-3 text-left transition cursor-pointer">
+                            <span class="text-2xl bg-sky-100 p-2 rounded-xl">🪨</span>
+                            <div>
+                                <div class="font-bold text-slate-800 text-sm">Piedras Mágicas</div>
+                                <div class="text-xs text-slate-500">Ordena las palabras</div>
+                            </div>
+                        </button>
+
+                        <button onclick="selectMode('catcher')" id="mode-catcher" class="mode-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-400 flex items-center gap-3 text-left transition cursor-pointer">
+                            <span class="text-2xl bg-emerald-100 p-2 rounded-xl">🍃</span>
+                            <div>
+                                <div class="font-bold text-slate-800 text-sm">Lluvia de Verbos</div>
+                                <div class="text-xs text-slate-500">Arcade de Past Participles</div>
+                            </div>
+                        </button>
+
+                        <button onclick="selectMode('hunter')" id="mode-hunter" class="mode-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-400 flex items-center gap-3 text-left transition cursor-pointer">
+                            <span class="text-2xl bg-rose-100 p-2 rounded-xl">🔍</span>
+                            <div>
+                                <div class="font-bold text-slate-800 text-sm">Cazador de Errores</div>
+                                <div class="text-xs text-slate-500">Detecta la palabra intrusa</div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Selector de Duración de Expedición (20 Retos vs 10 Retos) -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border-2 border-slate-200 rounded-2xl px-4 py-2.5 mb-4">
+                        <span class="text-xs font-extrabold uppercase text-slate-600">📏 Duración de la ruta:</span>
+                        <div class="flex gap-2">
+                            <button onclick="selectLength(20)" id="len-20" class="len-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 border-emerald-600 bg-emerald-600 text-white transition cursor-pointer">
+                                🏆 20 Retos (Completa)
+                            </button>
+                            <button onclick="selectLength(10)" id="len-10" class="len-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 border-slate-300 bg-white text-slate-700 hover:border-emerald-400 transition cursor-pointer">
+                                ⚡ 10 Retos (Rápida)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón Principal de Inicio -->
+                <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="text-xs text-slate-500 font-semibold">
+                        💡 Racha de <strong>3+ aciertos</strong> multiplica puntos y otorga hojas extra.
+                    </div>
+                    <button onclick="startGame()" class="btn-3d w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-amber-700 via-amber-600 to-orange-500 hover:from-amber-800 hover:to-orange-600 text-white font-display font-bold text-lg rounded-2xl cursor-pointer shrink-0">
+                        🚀 ¡Iniciar Expedición!
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PANTALLA 2: ÁREA DE JUEGO MULTIDINÁMICA ==================== -->
+        <section id="game-screen" class="hidden w-full max-w-5xl flex flex-col gap-3 pb-4">
+
+            <!-- Barra de Progreso del Sendero con Paradas Temáticas de Rottnest Island -->
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-md border-2 border-emerald-300 flex items-center gap-3">
+                <button onclick="returnToMenu()" class="text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl transition cursor-pointer shrink-0">
+                    ⬅️ Hábitat
+                </button>
+                <div class="flex-1">
+                    <div class="flex justify-between items-center text-xs font-extrabold text-emerald-900 mb-1.5 px-1">
+                        <span id="landmark-label">🌲 Campamento Inicial</span>
+                        <span id="progress-text" class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">Reto 1 de 20</span>
+                        <span>🏆 Templo Quokka</span>
+                    </div>
+                    <div class="relative w-full h-3.5 bg-emerald-100 rounded-full border border-emerald-300">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500 rounded-full transition-all duration-500" style="width: 5%;"></div>
+                        <!-- Hitos del mapa -->
+                        <div class="absolute top-0 left-1/4 w-0.5 h-full bg-emerald-400/70" title="Bosque de Eucaliptos"></div>
+                        <div class="absolute top-0 left-2/4 w-0.5 h-full bg-emerald-400/70" title="Laguna Rosa"></div>
+                        <div class="absolute top-0 left-3/4 w-0.5 h-full bg-emerald-400/70" title="Faro Wadjemup"></div>
+                        <div id="trail-marker" class="absolute -top-3.5 -ml-3 text-lg transition-all duration-500 drop-shadow" style="left: 5%;">🤎</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Principal de Juego -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+
+                <!-- Compañero Koko en el Sendero (Columna Izquierda) -->
+                <div class="md:col-span-4 bg-white/95 backdrop-blur-md rounded-3xl p-4 shadow-xl border-4 border-amber-700/25 flex flex-col items-center justify-between">
+                    <div class="w-full flex justify-between items-center">
+                        <span id="dynamic-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+                            🪨 Piedras Mágicas
+                        </span>
+                        <button onclick="showGrammarHint()" class="text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-full border border-indigo-200 transition cursor-pointer">
+                            💡 Pista
+                        </button>
+                    </div>
+
+                    <!-- Globo de Diálogo -->
+                    <div class="w-full bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 my-2 text-center relative shadow-sm">
+                        <p id="quokka-message" class="text-xs sm:text-sm font-bold text-amber-950">
+                            ¡Ordena las piedras para formar la oración correcta!
+                        </p>
+                        <div class="w-3 h-3 bg-amber-50 border-r-2 border-b-2 border-amber-300 rotate-45 absolute -bottom-2 left-1/2 -translate-x-1/2"></div>
+                    </div>
+
+                    <!-- Koko Animado (también se puede acariciar en partida) -->
+                    <div onclick="petQuokka(event)" class="relative w-40 h-40 sm:w-44 sm:h-44 flex items-center justify-center cursor-pointer" title="¡Toca a Koko para animarlo!">
+                        <div id="game-quokka-slot" class="w-full h-full"></div>
+                    </div>
+
+                    <div id="hint-box" class="hidden w-full mt-2 p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900 font-semibold text-center"></div>
+                </div>
+
+                <!-- Contenedor Dinámico de Retos (Columna Derecha) -->
+                <div class="md:col-span-8 bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-xl border-4 border-emerald-300 flex flex-col justify-between min-h-[360px]">
+
+                    <!-- ==================== DINÁMICA A: SENTENCE BUILDER (PIEDRAS MÁGICAS) ==================== -->
+                    <div id="view-builder" class="hidden flex-1 flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600">Dinámica: Constructor de Oraciones</span>
+                            <h3 id="builder-translation" class="text-lg sm:text-xl font-bold text-slate-800 mt-1 mb-3">
+                                Traduce: "Ella nunca ha visitado Londres."
+                            </h3>
+
+                            <!-- Zona donde se colocan las piedras seleccionadas -->
+                            <div id="builder-answer-zone" class="min-h-[68px] bg-amber-50/80 border-2 border-dashed border-amber-400 rounded-2xl p-3 flex flex-wrap items-center gap-2 mb-4 shadow-inner">
+                                <span class="text-xs text-amber-700/70 font-bold italic">Toca las piedras de abajo en orden...</span>
+                            </div>
+
+                            <!-- Banco de palabras desordenadas -->
+                            <div id="builder-word-bank" class="flex flex-wrap justify-center gap-2.5 p-2"></div>
+                        </div>
+
+                        <div class="flex gap-2 mt-4">
+                            <button onclick="clearBuilder()" class="btn-3d px-4 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm rounded-xl cursor-pointer">
+                                🔄 Limpiar
+                            </button>
+                            <button id="builder-check-btn" onclick="checkBuilderAnswer()" class="btn-3d flex-1 py-3 bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-lg rounded-xl cursor-pointer">
+                                ✨ Comprobar Oración
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ==================== DINÁMICA B: ERROR HUNTER (CAZADOR DE ERRORES) ==================== -->
+                    <div id="view-hunter" class="hidden flex-1 flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-600">Dinámica: Cazador de Errores Gramaticales</span>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-800 mt-1 mb-2">
+                                ¡Hay una palabra intrusa! Haz clic sobre el error:
+                            </h3>
+                            <p id="hunter-translation" class="text-xs sm:text-sm text-slate-500 italic mb-5">
+                                (Intención: "Ellos han vivido aquí desde 2020.")
+                            </p>
+
+                            <!-- Palabras clicables -->
+                            <div id="hunter-words-container" class="bg-rose-50/60 border-2 border-rose-200 rounded-2xl p-5 flex flex-wrap justify-center gap-2.5 sm:gap-3">
+                                <!-- Botones de palabras generados por JS -->
+                            </div>
+                        </div>
+                        <p class="text-xs text-center text-slate-400 font-bold mt-4">
+                            🔍 Toca directamente la palabra que rompe la regla del Present Perfect.
+                        </p>
+                    </div>
+
+                    <!-- ==================== DINÁMICA C: QUICK QUIZ (OPCIÓN MÚLTIPLE CONTEXTUAL) ==================== -->
+                    <div id="view-quiz" class="hidden flex-1 flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600" id="quiz-type-label">Desafío de Contexto</span>
+                            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-5 my-3 shadow-inner">
+                                <p id="quiz-sentence" class="text-xl sm:text-2xl font-display font-bold text-slate-800 text-center leading-relaxed"></p>
+                                <p id="quiz-translation" class="text-xs sm:text-sm text-slate-500 text-center mt-1.5 italic"></p>
+                            </div>
+                            <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4"></div>
+                        </div>
+                    </div>
+
+                    <!-- ==================== DINÁMICA D: MINI-JUEGO ARCADE (LLUVIA DE VERBOS) ==================== -->
+                    <div id="view-catcher" class="hidden flex-1 flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <div>
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">🎮 Mini-Juego Arcade (15s)</span>
+                                <h3 class="text-sm sm:text-base font-bold text-slate-800">
+                                    Atrapa SOLO los <span class="text-emerald-600 underline">Past Participles</span> (ej. <em>eaten, gone, seen</em>)
+                                </h3>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="bg-amber-100 text-amber-900 font-display font-bold px-3 py-1 rounded-xl text-sm border border-amber-300">
+                                    ⏱️ <span id="arcade-timer">15</span>s
+                                </span>
+                                <span class="bg-emerald-100 text-emerald-900 font-display font-bold px-3 py-1 rounded-xl text-sm border border-emerald-300">
+                                    🍃 <span id="arcade-caught">0</span>/5
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Arena de caída de verbos -->
+                        <div id="arcade-arena" class="relative w-full h-60 bg-gradient-to-b from-sky-100 to-emerald-100 rounded-2xl border-2 border-emerald-400 overflow-hidden shadow-inner">
+                            <div id="falling-leaves-layer" class="absolute inset-0 pointer-events-none"></div>
+
+                            <!-- Jugador Quokka en la parte inferior con mini-SVG sólido -->
+                            <div id="arcade-player" class="absolute bottom-1 w-16 h-16 flex flex-col items-center justify-center transition-transform duration-75 pointer-events-none" style="left: 45%;">
+                                <svg viewBox="0 0 100 100" class="w-12 h-12 drop-shadow">
+                                    <circle cx="24" cy="24" r="14" fill="#A46D42" stroke="#5C381E" stroke-width="4"/>
+                                    <circle cx="76" cy="24" r="14" fill="#A46D42" stroke="#5C381E" stroke-width="4"/>
+                                    <ellipse cx="50" cy="56" rx="38" ry="34" fill="#A46D42" stroke="#5C381E" stroke-width="4"/>
+                                    <circle cx="36" cy="48" r="6" fill="#4A2A18"/>
+                                    <circle cx="64" cy="48" r="6" fill="#4A2A18"/>
+                                    <ellipse cx="50" cy="58" rx="8" ry="6" fill="#4A2A18"/>
+                                    <rect x="45" y="67" width="10" height="8" rx="2" fill="#FFFFFF" stroke="#4A2A18" stroke-width="2"/>
+                                    <circle cx="72" cy="66" r="3.5" fill="#C85A32"/>
+                                </svg>
+                                <span class="text-[10px] font-extrabold bg-amber-800 text-white px-2 rounded-full -mt-1">KOKO</span>
+                            </div>
+                        </div>
+
+                        <!-- Controles táctiles para móvil/tablet -->
+                        <div class="flex justify-center gap-4 mt-2.5">
+                            <button onclick="moveArcadePlayer(-14)" class="btn-3d px-6 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl cursor-pointer">
+                                ⬅️ Izquierda
+                            </button>
+                            <button onclick="moveArcadePlayer(14)" class="btn-3d px-6 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl cursor-pointer">
+                                Derecha ➡️
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ==================== PANEL UNIFICADO DE RETROALIMENTACIÓN ==================== -->
+                    <div id="feedback-panel" class="hidden mt-4 p-4 rounded-2xl border-2">
+                        <div class="flex items-start gap-3">
+                            <span id="feedback-emoji" class="text-2xl mt-0.5">🎉</span>
+                            <div class="flex-1">
+                                <h4 id="feedback-title" class="font-display font-bold text-base sm:text-lg"></h4>
+                                <p id="feedback-explanation" class="text-xs sm:text-sm mt-1 leading-relaxed"></p>
+                            </div>
+                        </div>
+                        <div id="feedback-actions" class="flex flex-col sm:flex-row gap-2.5 mt-3">
+                            <button id="revive-btn" onclick="revivePlayer()" class="hidden btn-3d flex-1 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-display font-bold text-base rounded-xl cursor-pointer">
+                                💖 Revivir (-100 ⭐) • Quedan 2
+                            </button>
+                            <button id="next-btn" onclick="nextQuestion()" class="btn-3d flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-base sm:text-lg rounded-xl cursor-pointer">
+                                Siguiente reto ➡️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PANTALLA 3: RESUMEN FINAL DE EXPEDICIÓN ==================== -->
+        <section id="end-screen" class="hidden w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-amber-400 p-6 sm:p-8 text-center card-animate">
+            <div class="w-40 h-40 mx-auto mb-2">
+                <div id="end-quokka-slot" class="w-full h-full"></div>
+            </div>
+
+            <h2 id="end-title" class="text-3xl font-bold text-slate-800 mb-1">¡Expedición Completada! 🏆</h2>
+            <p id="end-subtitle" class="text-slate-600 text-sm sm:text-base mb-5">
+                ¡Koko recolectó hojas de eucalipto y dominó el Present Perfect contigo!
+            </p>
+
+            <!-- Tarjetas de estadísticas -->
+            <div class="grid grid-cols-3 gap-3 mb-5">
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3">
+                    <div class="text-xs font-extrabold uppercase text-amber-700">Puntos</div>
+                    <div id="final-score" class="font-display font-bold text-2xl text-amber-900">0</div>
+                </div>
+                <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-3">
+                    <div class="text-xs font-extrabold uppercase text-orange-700">Mejor Racha 🔥</div>
+                    <div id="final-max-streak" class="font-display font-bold text-2xl text-orange-600">0</div>
+                </div>
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+                    <div class="text-xs font-extrabold uppercase text-emerald-700">Hojas 🌿</div>
+                    <div id="final-leaves" class="font-display font-bold text-2xl text-emerald-700">+0</div>
+                </div>
+            </div>
+
+            <!-- Repaso de errores cometidos -->
+            <div id="review-section" class="hidden text-left bg-rose-50/80 border-2 border-rose-200 rounded-2xl p-4 mb-5 max-h-48 overflow-y-auto">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-800 mb-2">
+                    📓 Notas de repaso de tu mochila:
+                </h3>
+                <ul id="review-list" class="space-y-2 text-xs"></ul>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="returnToMenu()" class="btn-3d px-6 py-3.5 bg-amber-600 hover:bg-amber-700 text-white font-display font-bold text-base rounded-2xl cursor-pointer">
+                    🏝️ Volver al Hábitat de Koko
+                </button>
+                <button onclick="startGame()" class="btn-3d px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-base rounded-2xl cursor-pointer">
+                    🔄 Nueva Expedición
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== TEMPLATE SVG DEL QUOKKA CON COLORES SÓLIDOS VIBRANTES ==================== -->
+    <template id="quokka-svg-template">
+        <svg viewBox="0 0 260 275" class="w-full h-full overflow-visible drop-shadow-xl quokka-root quokka-idle">
+            <!-- Sombra en el suelo -->
+            <ellipse cx="130" cy="260" rx="66" ry="10" fill="rgba(45, 25, 10, 0.22)"/>
+
+            <!-- Mochila de explorador verde azulada (#2A9D8F y #1F7A6E) -->
+            <rect x="166" y="168" width="32" height="50" rx="13" fill="#2A9D8F" stroke="#165B52" stroke-width="3"/>
+            <rect x="175" y="183" width="18" height="24" rx="6" fill="#1F7A6E"/>
+
+            <!-- Patitas inferiores café tostado (#7C4D2B) -->
+            <g>
+                <ellipse cx="102" cy="250" rx="23" ry="12" fill="#7C4D2B" stroke="#5C381E" stroke-width="2.5"/>
+                <path d="M92 251 L92 258 M102 252 L102 259 M112 251 L112 258" stroke="#4A2A18" stroke-width="2.2" stroke-linecap="round"/>
+
+                <ellipse cx="158" cy="250" rx="23" ry="12" fill="#7C4D2B" stroke="#5C381E" stroke-width="2.5"/>
+                <path d="M148 251 L148 258 M158 252 L158 259 M168 251 L168 258" stroke="#4A2A18" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
+
+            <!-- Cuerpo gordito en café castaño sólido (#A46D42) con sombra lateral (#85532E) -->
+            <path d="M78 167 C64 198, 72 248, 130 248 C188 248, 196 198, 182 167 Z" fill="#A46D42" stroke="#5C381E" stroke-width="3"/>
+            <path d="M158 169 C178 195, 178 238, 148 246 C185 245, 193 198, 180 169 Z" fill="#85532E" opacity="0.55"/>
+
+            <!-- Barriguita crema arena cálido sólido (#EAD0B3) -->
+            <ellipse cx="130" cy="207" rx="39" ry="34" fill="#EAD0B3" stroke="#D1B08C" stroke-width="1.5"/>
+
+            <!-- Correas de la mochila (#2A9D8F) -->
+            <path d="M96 166 C87 184, 86 202, 92 215" fill="none" stroke="#2A9D8F" stroke-width="9.5" stroke-linecap="round"/>
+            <path d="M96 166 C87 184, 86 202, 92 215" fill="none" stroke="#165B52" stroke-width="2" stroke-linecap="round"/>
+            <path d="M164 166 C173 184, 174 202, 168 215" fill="none" stroke="#2A9D8F" stroke-width="9.5" stroke-linecap="round"/>
+            <path d="M164 166 C173 184, 174 202, 168 215" fill="none" stroke="#165B52" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- ACCESORIO: BUFANDA ROJA (Oculta por defecto) -->
+            <g class="acc-scarf hidden">
+                <path d="M86 164 Q130 181 174 164 Q178 176 167 181 Q130 193 93 181 Q82 176 86 164 Z" fill="#E63946" stroke="#9B2226" stroke-width="2.5"/>
+                <path d="M144 176 L155 215 L138 217 L132 178 Z" fill="#D62828" stroke="#9B2226" stroke-width="2.5" stroke-linejoin="round"/>
+            </g>
+
+            <!-- ACCESORIO: CORBATÍN ELEGANTE (Oculto por defecto) -->
+            <g class="acc-bowtie hidden">
+                <polygon points="130,174 111,164 111,184" fill="#9B5DE5" stroke="#4A1D96" stroke-width="2.2" stroke-linejoin="round"/>
+                <polygon points="130,174 149,164 149,184" fill="#9B5DE5" stroke="#4A1D96" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="130" cy="174" r="5" fill="#F15BB5" stroke="#4A1D96" stroke-width="2"/>
+            </g>
+
+            <!-- ACCESORIO: CÁMARA DE TURISTA (Oculta por defecto) -->
+            <g class="acc-camera hidden">
+                <path d="M98 168 L118 202 M162 168 L142 202" stroke="#334155" stroke-width="3.2" stroke-linecap="round"/>
+                <rect x="112" y="196" width="36" height="24" rx="5" fill="#334155" stroke="#0F172A" stroke-width="2.5"/>
+                <rect x="118" y="191" width="11" height="5" rx="2" fill="#94A3B8"/>
+                <circle cx="130" cy="208" r="8" fill="#38BDF8" stroke="#E2E8F0" stroke-width="2.5"/>
+                <circle cx="128" cy="206" r="2.5" fill="#FFFFFF" opacity="0.85"/>
+                <circle cx="142" cy="201" r="2" fill="#F43F5E"/>
+            </g>
+
+            <!-- ACCESORIO: CAPA DE SUPERHÉROE (Oculta por defecto) -->
+            <g class="acc-cape hidden">
+                <path d="M84 168 Q62 215 70 252 Q130 242 190 252 Q198 215 176 168 Q130 182 84 168 Z" fill="#EF4444" stroke="#991B1B" stroke-width="2.5" opacity="0.92"/>
+                <path d="M86 167 Q130 183 174 167" fill="none" stroke="#FACC15" stroke-width="4.5" stroke-linecap="round"/>
+                <circle cx="130" cy="176" r="6" fill="#FACC15" stroke="#991B1B" stroke-width="2"/>
+            </g>
+
+            <!-- Brazo izquierdo café castaño sólido (#A46D42) -->
+            <path d="M82 176 C62 184, 65 208, 89 205" fill="#A46D42" stroke="#5C381E" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- Brazo derecho saludando (#A46D42) -->
+            <g class="quokka-paw">
+                <path d="M176 178 C199 174, 215 157, 213 141 C211 133, 198 133, 194 143 C190 153, 180 162, 174 166" fill="#A46D42" stroke="#5C381E" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="203" cy="144" r="4.5" fill="#D98A63"/>
+            </g>
+
+            <!-- Orejas redondas características (#A46D42 e interior durazno #D98A63) -->
+            <g>
+                <path d="M73 82 C62 43, 97 34, 111 64 Z" fill="#A46D42" stroke="#5C381E" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M79 76 C73 51, 95 46, 104 65 Z" fill="#D98A63"/>
+
+                <path d="M187 82 C198 43, 163 34, 149 64 Z" fill="#A46D42" stroke="#5C381E" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M181 76 C187 51, 165 46, 156 65 Z" fill="#D98A63"/>
+            </g>
+
+            <!-- Cabeza con mejillas regordetas en café castaño sólido (#A46D42) -->
+            <path d="M130 57
+                     C163 57, 179 79, 185 104
+                     C200 124, 206 153, 181 169
+                     C160 179, 100 179, 79 169
+                     C54 153, 60 124, 75 104
+                     C81 79, 97 57, 130 57 Z"
+                  fill="#A46D42" stroke="#5C381E" stroke-width="3.2"/>
+
+            <!-- Sombra suave en la parte inferior de las mejillas (#85532E) -->
+            <path d="M79 156 C100 173, 160 173, 181 156 C188 162, 184 167, 180 169 C159 178, 101 178, 80 169 C76 167, 72 162, 79 156 Z"
+                  fill="#85532E" opacity="0.5"/>
+
+            <!-- Hocico suave crema arena cálido (#EAD0B3) -->
+            <ellipse cx="130" cy="146" rx="28" ry="19" fill="#EAD0B3"/>
+
+            <!-- Mechones de pelo curvados en la frente -->
+            <path d="M113 68 C111 85, 130 89, 133 76 C136 89, 153 85, 147 67 C145 60, 151 54, 155 52"
+                  fill="none" stroke="#5C381E" stroke-width="3.8" stroke-linecap="round"/>
+
+            <!-- Cejas gruesas marrón oscuro (#4A2A18) -->
+            <path d="M87 96 Q102 87 115 95" fill="none" stroke="#4A2A18" stroke-width="5.8" stroke-linecap="round"/>
+            <path d="M145 95 Q158 87 173 96" fill="none" stroke="#4A2A18" stroke-width="5.8" stroke-linecap="round"/>
+
+            <!-- Ojos grandes y expresivos -->
+            <g class="quokka-eyes">
+                <circle cx="102" cy="118" r="15.5" fill="#FFFFFF" stroke="#4A2A18" stroke-width="2.8"/>
+                <circle cx="104" cy="118" r="10.8" fill="#4A2A18"/>
+                <circle cx="107" cy="114" r="4" fill="#FFFFFF"/>
+                <circle cx="100" cy="122" r="2" fill="#FFFFFF"/>
+
+                <circle cx="158" cy="118" r="15.5" fill="#FFFFFF" stroke="#4A2A18" stroke-width="2.8"/>
+                <circle cx="156" cy="118" r="10.8" fill="#4A2A18"/>
+                <circle cx="159" cy="114" r="4" fill="#FFFFFF"/>
+                <circle cx="152" cy="122" r="2" fill="#FFFFFF"/>
+            </g>
+
+            <!-- ACCESORIO: LENTES DE SOL GENIALES (Ocultos por defecto) -->
+            <g class="acc-glasses hidden">
+                <rect x="81" y="105" width="40" height="25" rx="7" fill="#1E272E" stroke="#F1C40F" stroke-width="2.8"/>
+                <rect x="139" y="105" width="40" height="25" rx="7" fill="#1E272E" stroke="#F1C40F" stroke-width="2.8"/>
+                <line x1="121" y1="115" x2="139" y2="115" stroke="#F1C40F" stroke-width="3.2"/>
+                <line x1="88" y1="111" x2="98" y2="123" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>
+                <line x1="146" y1="111" x2="156" y2="123" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>
+            </g>
+
+            <!-- Nariz ovalada marrón oscuro (#4A2A18) -->
+            <ellipse cx="130" cy="130" rx="12.5" ry="10" fill="#4A2A18"/>
+            <ellipse cx="127" cy="127" rx="4.2" ry="2.3" fill="#85532E"/>
+
+            <!-- Mejillas sonrosadas (#E88D72) -->
+            <ellipse cx="85" cy="141" rx="9" ry="5" fill="#E88D72" opacity="0.65"/>
+            <ellipse cx="175" cy="141" rx="9" ry="5" fill="#E88D72" opacity="0.65"/>
+
+            <!-- Lunar distintivo café-naranja en la mejilla izquierda (#C85A32) -->
+            <circle cx="169" cy="147" r="4.5" fill="#C85A32"/>
+
+            <!-- Sonrisa con el diente frontal blanco sobresaliente -->
+            <g class="quokka-mouth">
+                <rect x="123" y="145" width="14" height="12" rx="3" fill="#FFFFFF" stroke="#4A2A18" stroke-width="2.5"/>
+                <path d="M113 144 Q130 149 147 144" fill="none" stroke="#4A2A18" stroke-width="3.4" stroke-linecap="round"/>
+            </g>
+
+            <!-- ACCESORIO: SOMBRERO DE EXPLORADOR (Oculto por defecto) -->
+            <g class="acc-hat hidden">
+                <ellipse cx="130" cy="57" rx="56" ry="12" fill="#D4A373" stroke="#5C381E" stroke-width="2.8"/>
+                <path d="M97 57 C99 30, 161 30, 163 57 Z" fill="#E6CCB2" stroke="#5C381E" stroke-width="2.8"/>
+                <rect x="98" y="48" width="64" height="7" rx="3" fill="#2A9D8F"/>
+            </g>
+
+            <!-- ACCESORIO: CORONA DE FLORES DE ROTTNEST ISLAND (Oculta por defecto) -->
+            <g class="acc-crown hidden">
+                <path d="M91 63 Q130 50 169 63" fill="none" stroke="#2A9D8F" stroke-width="5.5" stroke-linecap="round"/>
+                <circle cx="101" cy="60" r="7.5" fill="#FF7675"/><circle cx="101" cy="60" r="2.8" fill="#FFEAA7"/>
+                <circle cx="130" cy="56" r="8.5" fill="#FFEAA7"/><circle cx="130" cy="56" r="3.2" fill="#E17055"/>
+                <circle cx="159" cy="60" r="7.5" fill="#74B9FF"/><circle cx="159" cy="60" r="2.8" fill="#FFFFFF"/>
+            </g>
+
+            <!-- ACCESORIO: BIRRETE DE GRADUACIÓN ACADÉMICA (Oculto por defecto) -->
+            <g class="acc-grad hidden">
+                <polygon points="130,27 84,45 130,61 176,45" fill="#1E293B" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M104 52 L104 63 Q130 71 156 63 L156 52" fill="#334155" stroke="#0F172A" stroke-width="2.2"/>
+                <path d="M130 45 L168 53 L171 71" fill="none" stroke="#FACC15" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="171" cy="72" r="3.5" fill="#FACC15"/>
+            </g>
+        </svg>
+    </template>
+
+    <script>
+        /* =====================================================================
+           1. BANCO AMPLIADO DE 24 RETOS ACADÉMICOS DE PRESENT PERFECT
+           ===================================================================== */
+        const CHALLENGES_DB = [
+            // --- DINÁMICA 1: SENTENCE BUILDER (8 Retos de construcción) ---
+            {
+                mode: 'builder',
+                label: '🪨 Piedras Mágicas',
+                translation: 'Ella nunca ha visitado Londres.',
+                words: ['She', 'has', 'never', 'visited', 'London.'],
+                hint: 'Orden: Sujeto + has + never + participio + lugar.',
+                explanation: 'En Present Perfect, adverbios como "never" van entre el auxiliar (has) y el participio pasado (visited).'
+            },
+            {
+                mode: 'builder',
+                label: '🪨 Piedras Mágicas',
+                translation: '¿Alguna vez has comido comida mexicana?',
+                words: ['Have', 'you', 'ever', 'eaten', 'Mexican', 'food?'],
+                hint: 'En preguntas comenzamos con "Have" + sujeto + "ever"...',
+                explanation: 'Para preguntar por experiencias usamos: Have/Has + sujeto + ever + participio pasado (eaten).'
+            },
+            {
+                mode: 'builder',
+                label: '🪨 Piedras Mágicas',
+                translation: 'Nosotros ya hemos terminado nuestra tarea.',
+                words: ['We', 'have', 'already', 'finished', 'our', 'homework.'],
+                hint: '"Already" se coloca justo después de "have".',
+                explanation: '"We have already finished..." expresa una acción completada antes de lo esperado.'
+            },
+            {
+                mode: 'builder',
+                label: '🪨 Piedras Mágicas',
+                translation: 'Koko ha vivido en esta isla durante cinco años.',
+                words: ['Koko', 'has', 'lived', 'on', 'this', 'island', 'for', 'five', 'years.'],
+                hint: 'Koko es singular (has) y "five years" es duración (for).',
+                explanation: 'Usamos "has lived" para tercera persona singular y "for" para indicar la duración de tiempo.'
+            },
+            {
+                mode: 'builder',
+                label: '🪨 Piedras Mágicas',
+                translation: 'Ellos acaban de llegar al aeropuerto.',
+                words: ['They', 'have', 'just', 'arrived', 'at', 'the', 'airport.'],
+                hint: '"Just" (acabar de) va entre "have" y el participio "arrived".',
+                explanation: 'Usamos "have just + past participle" para acciones que ocurrieron hace apenas unos instantes.'
+            },
+            {
+                mode: 'builder',
+                label: '🪨 Piedras Mágicas',
+                translation: 'Él todavía no ha escrito el correo electrónico.',
+                words: ['He', "hasn't", 'written', 'the', 'email', 'yet.'],
+                hint: 'Oración negativa: Sujeto + hasn\'t + participio + ... + yet.',
+                explanation: 'El participio de "write" es "written", y en negativas "yet" va siempre al final de la oración.'
+            },
+            {
+                mode: 'builder',
+                label: '🪨 Piedras Mágicas',
+                translation: '¿Cuánto tiempo has conocido a tu mejor amigo?',
+                words: ['How', 'long', 'have', 'you', 'known', 'your', 'best', 'friend?'],
+                hint: 'La pregunta de duración inicia con "How long have you..."',
+                explanation: 'Para preguntar por la duración hasta el presente usamos "How long + have/has + sujeto + participio (known)".'
+            },
+            {
+                mode: 'builder',
+                label: '🪨 Piedras Mágicas',
+                translation: 'Nosotros hemos nadado en el océano muchas veces.',
+                words: ['We', 'have', 'swum', 'in', 'the', 'ocean', 'many', 'times.'],
+                hint: 'El participio pasado de "swim" (swim - swam - swum) es "swum".',
+                explanation: '"Swum" es el participio pasado irregular de "swim", usado tras "have" para experiencias repetidas.'
+            },
+
+            // --- DINÁMICA 2: ERROR HUNTER (7 Retos de detección de errores) ---
+            {
+                mode: 'hunter',
+                label: '🔍 Cazador de Errores',
+                translation: 'Intención: "Ellos han vivido aquí desde 2020."',
+                words: ['They', 'has', 'lived', 'here', 'since', '2020.'],
+                errorIndex: 1,
+                correction: 'have',
+                hint: 'Observa si el auxiliar concuerda con el sujeto plural "They".',
+                explanation: '¡Bien visto! Con el pronombre plural "They" debemos usar "have", nunca "has".'
+            },
+            {
+                mode: 'hunter',
+                label: '🔍 Cazador de Errores',
+                translation: 'Intención: "Yo he visto esa película tres veces."',
+                words: ['I', 'have', 'saw', 'that', 'movie', 'three', 'times.'],
+                errorIndex: 2,
+                correction: 'seen',
+                hint: '"Saw" es pasado simple. Necesitamos el participio pasado de "see".',
+                explanation: 'Después de "have" siempre va el participio pasado: "seen" (see - saw - seen).'
+            },
+            {
+                mode: 'hunter',
+                label: '🔍 Cazador de Errores',
+                translation: 'Intención: "Ella ha estudiado inglés durante 3 años."',
+                words: ['She', 'has', 'studied', 'English', 'since', 'three', 'years.'],
+                errorIndex: 4,
+                correction: 'for',
+                hint: '"Three years" es una cantidad de tiempo, no una fecha exacta.',
+                explanation: 'Usamos "for" para períodos de duración (for three years) y "since" para momentos exactos.'
+            },
+            {
+                mode: 'hunter',
+                label: '🔍 Cazador de Errores',
+                translation: 'Intención: "¿Ya has hecho tu cama?"',
+                words: ['Have', 'you', 'make', 'your', 'bed', 'yet?'],
+                errorIndex: 2,
+                correction: 'made',
+                hint: 'Revisa la forma del verbo principal "make".',
+                explanation: 'El participio pasado irregular de "make" es "made": "Have you made your bed yet?"'
+            },
+            {
+                mode: 'hunter',
+                label: '🔍 Cazador de Errores',
+                translation: 'Intención: "Alguien ha roto la ventana de la cocina."',
+                words: ['Someone', 'have', 'broken', 'the', 'kitchen', 'window.'],
+                errorIndex: 1,
+                correction: 'has',
+                hint: 'Pronombres indefinidos como "Someone" o "Everyone" son singulares.',
+                explanation: '"Someone" equivale a tercera persona singular (he/she/it), por lo que lleva "has".'
+            },
+            {
+                mode: 'hunter',
+                label: '🔍 Cazador de Errores',
+                translation: 'Intención: "Nosotros nunca hemos olvidado ese día."',
+                words: ['We', 'have', 'never', 'forgot', 'that', 'special', 'day.'],
+                errorIndex: 3,
+                correction: 'forgotten',
+                hint: 'El verbo "forget" tiene tres formas: forget - forgot - forgotten.',
+                explanation: 'Tras "have", necesitamos el participio pasado "forgotten", no el pasado simple "forgot".'
+            },
+            {
+                mode: 'hunter',
+                label: '🔍 Cazador de Errores',
+                translation: 'Intención: "¿Ha hablado él con el profesor hoy?"',
+                words: ['Has', 'he', 'spoke', 'to', 'the', 'teacher', 'today?'],
+                errorIndex: 2,
+                correction: 'spoken',
+                hint: 'Revisa el participio del verbo "speak" (speak - spoke - spoken).',
+                explanation: 'En preguntas con "Has he...", el verbo principal debe ir en participio pasado: "spoken".'
+            },
+
+            // --- DINÁMICA 3: QUICK QUIZ (7 Retos de opción múltiple contextual) ---
+            {
+                mode: 'quiz',
+                label: '⚡ Desafío Rápido',
+                type: 'Expresión de tiempo en negativas',
+                sentence: "I haven't called my grandma _____, I will call her tonight.",
+                translation: "Todavía no he llamado a mi abuela, la llamaré esta noche.",
+                options: ['already', 'yet', 'just', 'since'],
+                correct: 1,
+                hint: 'Va al final de una oración negativa para decir "todavía/aún".',
+                explanation: '"Yet" se coloca al final de oraciones negativas y preguntas en Present Perfect.'
+            },
+            {
+                mode: 'quiz',
+                label: '⚡ Desafío Rápido',
+                type: 'Experiencias de viaje (Been vs. Gone)',
+                sentence: "My parents _____ never _____ to Australia, but they want to go.",
+                translation: "Mis padres nunca han estado en Australia, pero quieren ir.",
+                options: ['has / been', 'have / been', 'have / went', 'has / gone'],
+                correct: 1,
+                hint: '"My parents" es plural (they) y usamos "been" para experiencias de vida.',
+                explanation: '"My parents" (ellos) requiere "have" + "been" para expresar que nunca han visitado ese lugar.'
+            },
+            {
+                mode: 'quiz',
+                label: '⚡ Desafío Rápido',
+                type: 'Been to vs. Gone to',
+                sentence: "Sarah isn't at home right now. She has _____ to the supermarket.",
+                translation: "Sarah no está en casa ahora mismo. Se ha ido al supermercado.",
+                options: ['been', 'gone', 'went', 'going'],
+                correct: 1,
+                hint: 'Si ella sigue allí y aún no ha regresado, usamos el participio de "go".',
+                explanation: '"Has gone to" significa que fue a un lugar y todavía está allí; "has been to" implica que ya regresó.'
+            },
+            {
+                mode: 'quiz',
+                label: '⚡ Desafío Rápido',
+                type: 'Duración vs. Punto de inicio (For / Since)',
+                sentence: "We have been best friends _____ we were in elementary school.",
+                translation: "Hemos sido mejores amigos desde que estábamos en la escuela primaria.",
+                options: ['for', 'already', 'since', 'yet'],
+                correct: 2,
+                hint: 'Introduce el momento exacto en el pasado cuando empezó la amistad.',
+                explanation: 'Usamos "since" antes de una fecha, hora o evento pasado específico ("since we were in school").'
+            },
+            {
+                mode: 'quiz',
+                label: '⚡ Desafío Rápido',
+                type: 'Participios Irregulares',
+                sentence: "Oh no! I have _____ my keys and I can't open the door.",
+                translation: "¡Oh no! He perdido mis llaves y no puedo abrir la puerta.",
+                options: ['lose', 'losed', 'lost', 'losing'],
+                correct: 2,
+                hint: 'El verbo "lose" es irregular (lose - lost - lost).',
+                explanation: '"Lost" es tanto el pasado simple como el participio pasado de "lose".'
+            },
+            {
+                mode: 'quiz',
+                label: '⚡ Desafío Rápido',
+                type: 'Progreso hasta el momento (So far)',
+                sentence: "The team has _____ three new bridges in the city so far.",
+                translation: "El equipo ha construido tres puentes nuevos en la ciudad hasta ahora.",
+                options: ['build', 'built', 'builded', 'building'],
+                correct: 1,
+                hint: 'El participio pasado de "build" termina en -t.',
+                explanation: 'El participio pasado de "build" es "built", y "so far" (hasta ahora) es un marcador típico del Present Perfect.'
+            },
+            {
+                mode: 'quiz',
+                label: '⚡ Desafío Rápido',
+                type: 'Preguntas de experiencia',
+                sentence: "_____ your brother ever _____ a helicopter?",
+                translation: "¿Tu hermano ha volado alguna vez en helicóptero?",
+                options: ['Have / flown', 'Has / flew', 'Has / flown', 'Did / flown'],
+                correct: 2,
+                hint: '"Your brother" es singular (he) y el participio de "fly" es "flown".',
+                explanation: 'La estructura correcta para tercera persona singular es: "Has + your brother + ever + flown".'
+            },
+
+            // --- DINÁMICA 4: MINI-JUEGO ARCADE (2 Retos de Lluvia de Verbos) ---
+            {
+                mode: 'catcher',
+                label: '🍃 Lluvia de Verbos I',
+                goodVerbs: ['gone', 'eaten', 'seen', 'written', 'taken', 'spoken', 'done', 'been'],
+                badVerbs: ['went', 'ate', 'saw', 'wrote', 'took', 'spoke', 'did', 'was'],
+                hint: 'Atrapa las hojas verdes con Participios Pasados (3ª columna) y esquiva los pasados simples.',
+                explanation: '¡Genial! Dominas los Past Participles irregulares (gone, eaten, seen, written, taken, done).'
+            },
+            {
+                mode: 'catcher',
+                label: '🍃 Lluvia de Verbos II',
+                goodVerbs: ['broken', 'chosen', 'driven', 'swum', 'sung', 'forgotten', 'flown', 'worn'],
+                badVerbs: ['broke', 'chose', 'drove', 'swam', 'sang', 'forgot', 'flew', 'wore'],
+                hint: 'Busca los participios avanzados (broken, chosen, driven, swum, sung, flown).',
+                explanation: '¡Increíble reflejo! Estos participios irregulares (broken, chosen, driven, flown) son clave en Present Perfect.'
+            }
+        ];
+
+        /* =====================================================================
+           2. SISTEMA DE MASCOTA VIRTUAL (HÁBITAT, ACCESORIOS Y CARIÑO)
+           ===================================================================== */
+        const ACCESSORIES_CATALOG = [
+            { id: 'hat', name: 'Sombrero', icon: '🤠', cost: 0, unlocked: true, equipped: false },
+            { id: 'scarf', name: 'Bufanda', icon: '🧣', cost: 2, unlocked: false, equipped: false },
+            { id: 'bowtie', name: 'Corbatín', icon: '🎀', cost: 3, unlocked: false, equipped: false },
+            { id: 'glasses', name: 'Lentes', icon: '🕶️', cost: 4, unlocked: false, equipped: false },
+            { id: 'camera', name: 'Cámara', icon: '📸', cost: 6, unlocked: false, equipped: false },
+            { id: 'crown', name: 'Corona', icon: '🌸', cost: 8, unlocked: false, equipped: false },
+            { id: 'grad', name: 'Birrete', icon: '🎓', cost: 10, unlocked: false, equipped: false },
+            { id: 'cape', name: 'Capa', icon: '🦸', cost: 12, unlocked: false, equipped: false }
+        ];
+
+        let eucalyptusLeaves = 5;
+        let quokkaHappiness = 75;
+        let leavesEarnedInRun = 0;
+
+        function renderAccessoriesUI() {
+            const grid = document.getElementById('accessories-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            ACCESSORIES_CATALOG.forEach(acc => {
+                const btn = document.createElement('button');
+                if (acc.unlocked) {
+                    btn.className = `p-2 rounded-xl border-2 text-center transition cursor-pointer flex flex-col items-center justify-center ${
+                        acc.equipped
+                            ? 'border-amber-600 bg-amber-100 shadow-inner'
+                            : 'border-slate-200 bg-white hover:border-amber-400'
+                    }`;
+                    btn.innerHTML = `
+                        <span class="text-xl">${acc.icon}</span>
+                        <span class="text-[10px] font-extrabold text-slate-700 mt-0.5">${acc.equipped ? 'Puesto' : acc.name}</span>
+                    `;
+                    btn.onclick = () => toggleAccessory(acc.id);
+                } else {
+                    btn.className = 'p-2 rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100 text-center transition cursor-pointer flex flex-col items-center justify-center';
+                    btn.innerHTML = `
+                        <span class="text-lg opacity-75">${acc.icon}</span>
+                        <span class="text-[10px] font-extrabold text-emerald-800 mt-0.5">🌿 ${acc.cost}</span>
+                    `;
+                    btn.onclick = () => unlockAccessory(acc.id);
+                }
+                grid.appendChild(btn);
+            });
+        }
+
+        function toggleAccessory(id) {
+            const acc = ACCESSORIES_CATALOG.find(a => a.id === id);
+            if (!acc || !acc.unlocked) return;
+            acc.equipped = !acc.equipped;
+            applyAccessoriesToAllQuokkas();
+            renderAccessoriesUI();
+            playTone(acc.equipped ? 659 : 440, 'triangle', 0.12, 0.18);
+            document.getElementById('habitat-speech').textContent = acc.equipped
+                ? `¡Me encanta cómo me queda mi ${acc.name.toLowerCase()}! 🤎✨`
+                : `¡Listo! Guardamos el ${acc.name.toLowerCase()} en mi mochila.`;
+        }
+
+        function unlockAccessory(id) {
+            const acc = ACCESSORIES_CATALOG.find(a => a.id === id);
+            if (!acc || acc.unlocked) return;
+            if (eucalyptusLeaves >= acc.cost) {
+                eucalyptusLeaves -= acc.cost;
+                acc.unlocked = true;
+                acc.equipped = true;
+                updateGlobalStatsUI();
+                applyAccessoriesToAllQuokkas();
+                renderAccessoriesUI();
+                playVictorySound();
+                launchConfetti(25);
+                document.getElementById('habitat-speech').textContent = `¡Wujuuu! ¡Desbloqueaste ${acc.name} ${acc.icon}!`;
+            } else {
+                playWrongSound();
+                document.getElementById('habitat-speech').textContent = `Necesitas ${acc.cost} hojas 🌿 para desbloquear ${acc.name}. ¡Juega retos para ganar más!`;
+            }
+        }
+
+        function applyAccessoriesToAllQuokkas() {
+            ACCESSORIES_CATALOG.forEach(acc => {
+                document.querySelectorAll(`.acc-${acc.id}`).forEach(el => {
+                    if (acc.equipped) el.classList.remove('hidden');
+                    else el.classList.add('hidden');
+                });
+            });
+        }
+
+        function petQuokka(event) {
+            initAudio();
+            quokkaHappiness = Math.min(100, quokkaHappiness + 8);
+            updateGlobalStatsUI();
+            playTone(587.33, 'sine', 0.1, 0.18, 0);
+            playTone(880, 'sine', 0.16, 0.18, 0.08);
+
+            // Animar todos los quokkas visibles
+            document.querySelectorAll('.quokka-root').forEach(q => {
+                q.classList.remove('quokka-idle', 'quokka-jump');
+                void q.offsetWidth;
+                q.classList.add('quokka-jump');
+                setTimeout(() => {
+                    q.classList.remove('quokka-jump');
+                    q.classList.add('quokka-idle');
+                }, 650);
+            });
+
+            // Corazones flotantes alrededor del clic
+            const container = event ? event.currentTarget : document.getElementById('habitat-quokka-zone');
+            if (container) {
+                for (let i = 0; i < 3; i++) {
+                    const heart = document.createElement('span');
+                    heart.className = 'floating-heart';
+                    heart.textContent = i % 2 === 0 ? '🤎' : '💖';
+                    heart.style.left = (30 + Math.random() * 40) + '%';
+                    heart.style.top = (25 + Math.random() * 30) + '%';
+                    container.appendChild(heart);
+                    setTimeout(() => heart.remove(), 1100);
+                }
+            }
+
+            const sweetPhrases = [
+                "¡Jeje, me hacen cosquillas tus caricias! 🤎",
+                "¡Soy el quokka más feliz de Rottnest Island! ✨",
+                "¡Gracias! ¡Estoy listo para practicar inglés! 🌿",
+                "¡Purrrr! ¡Sigamos manteniendo la racha! 🔥"
+            ];
+            const msg = sweetPhrases[Math.floor(Math.random() * sweetPhrases.length)];
+            const habSpeech = document.getElementById('habitat-speech');
+            const gameSpeech = document.getElementById('quokka-message');
+            if (habSpeech) habSpeech.textContent = msg;
+            if (gameSpeech) gameSpeech.textContent = msg;
+        }
+
+        function feedQuokka() {
+            initAudio();
+            if (eucalyptusLeaves <= 0) {
+                playWrongSound();
+                document.getElementById('habitat-speech').textContent = "¡Oh! No nos quedan hojas 🌿. ¡Completa retos para recolectar más!";
+                return;
+            }
+            eucalyptusLeaves--;
+            quokkaHappiness = Math.min(100, quokkaHappiness + 15);
+            updateGlobalStatsUI();
+
+            playTone(440, 'triangle', 0.1, 0.2, 0);
+            playTone(554.37, 'triangle', 0.1, 0.2, 0.1);
+            playTone(659.25, 'triangle', 0.15, 0.2, 0.2);
+
+            document.querySelectorAll('.quokka-root').forEach(q => {
+                q.classList.remove('quokka-idle', 'quokka-chew');
+                void q.offsetWidth;
+                q.classList.add('quokka-chew');
+                setTimeout(() => {
+                    q.classList.remove('quokka-chew');
+                    q.classList.add('quokka-idle');
+                }, 1350);
+            });
+
+            document.getElementById('habitat-speech').textContent = "¡Ñam, ñam! ¡Qué deliciosa hoja de eucalipto! 🌿😋";
+        }
+
+        function updateGlobalStatsUI() {
+            document.getElementById('leaves-display').textContent = eucalyptusLeaves;
+            document.getElementById('happiness-bar').style.width = `${quokkaHappiness}%`;
+        }
+
+        /* =====================================================================
+           3. MOTOR DE AUDIO Y MÚSICA AMBIENTAL SINTETIZADA (WEB AUDIO API)
+           ===================================================================== */
+        let audioCtx = null;
+        let soundEnabled = true;
+        let musicEnabled = true;
+        let musicTimer = null;
+        let musicStep = 0;
+        let currentMusicTheme = 'habitat'; // 'habitat' | 'adventure' | 'arcade'
+        let currentMusicStyleIndex = 0;
+
+        // 4 Estilos musicales completos seleccionables por el usuario
+        const MUSIC_STYLES = [
+            {
+                id: 'island',
+                name: 'Isla',
+                waveLead: 'triangle',
+                waveBass: 'sine',
+                tracks: {
+                    habitat: {
+                        tempoMs: 360,
+                        lead: [523.25, 0, 659.25, 783.99, 659.25, 0, 587.33, 659.25, 523.25, 0, 392.00, 440.00, 523.25, 587.33, 659.25, 0],
+                        bass: [261.63, 0, 196.00, 0, 220.00, 0, 174.61, 0, 261.63, 0, 196.00, 0, 174.61, 196.00, 261.63, 0]
+                    },
+                    adventure: {
+                        tempoMs: 285,
+                        lead: [523.25, 659.25, 783.99, 1046.50, 880.00, 783.99, 659.25, 783.99, 587.33, 698.46, 880.00, 783.99, 659.25, 587.33, 523.25, 0],
+                        bass: [261.63, 261.63, 196.00, 196.00, 220.00, 220.00, 174.61, 174.61, 293.66, 293.66, 196.00, 196.00, 261.63, 196.00, 261.63, 0]
+                    },
+                    arcade: {
+                        tempoMs: 215,
+                        lead: [659.25, 783.99, 1046.50, 783.99, 880.00, 1046.50, 1174.66, 1046.50, 783.99, 880.00, 659.25, 783.99, 587.33, 659.25, 523.25, 0],
+                        bass: [261.63, 329.63, 261.63, 329.63, 220.00, 261.63, 220.00, 261.63, 174.61, 220.00, 174.61, 220.00, 196.00, 246.94, 261.63, 0]
+                    }
+                }
+            },
+            {
+                id: 'forest',
+                name: 'Bosque',
+                waveLead: 'sine',
+                waveBass: 'triangle',
+                tracks: {
+                    habitat: {
+                        tempoMs: 390,
+                        lead: [659.25, 587.33, 523.25, 493.88, 440.00, 523.25, 587.33, 0, 587.33, 523.25, 493.88, 440.00, 392.00, 440.00, 523.25, 0],
+                        bass: [220.00, 0, 164.81, 0, 174.61, 0, 196.00, 0, 196.00, 0, 146.83, 0, 130.81, 146.83, 164.81, 0]
+                    },
+                    adventure: {
+                        tempoMs: 300,
+                        lead: [440.00, 523.25, 659.25, 587.33, 659.25, 783.99, 659.25, 523.25, 587.33, 698.46, 880.00, 783.99, 659.25, 587.33, 440.00, 0],
+                        bass: [220.00, 220.00, 174.61, 174.61, 130.81, 130.81, 196.00, 196.00, 146.83, 146.83, 174.61, 174.61, 164.81, 196.00, 220.00, 0]
+                    },
+                    arcade: {
+                        tempoMs: 225,
+                        lead: [880.00, 783.99, 659.25, 783.99, 880.00, 1046.50, 880.00, 783.99, 698.46, 659.25, 587.33, 659.25, 783.99, 659.25, 440.00, 0],
+                        bass: [220.00, 261.63, 220.00, 261.63, 174.61, 220.00, 174.61, 220.00, 146.83, 174.61, 146.83, 174.61, 196.00, 246.94, 220.00, 0]
+                    }
+                }
+            },
+            {
+                id: 'retro',
+                name: '8-Bit',
+                waveLead: 'square',
+                waveBass: 'triangle',
+                tracks: {
+                    habitat: {
+                        tempoMs: 310,
+                        lead: [392.00, 523.25, 659.25, 523.25, 587.33, 698.46, 880.00, 698.46, 659.25, 783.99, 1046.50, 783.99, 587.33, 493.88, 523.25, 0],
+                        bass: [130.81, 196.00, 130.81, 196.00, 146.83, 220.00, 146.83, 220.00, 164.81, 246.94, 164.81, 246.94, 196.00, 246.94, 130.81, 0]
+                    },
+                    adventure: {
+                        tempoMs: 250,
+                        lead: [523.25, 523.25, 783.99, 783.99, 880.00, 880.00, 783.99, 0, 698.46, 698.46, 659.25, 659.25, 587.33, 587.33, 523.25, 0],
+                        bass: [130.81, 164.81, 196.00, 164.81, 174.61, 220.00, 261.63, 220.00, 146.83, 174.61, 130.81, 164.81, 196.00, 246.94, 130.81, 0]
+                    },
+                    arcade: {
+                        tempoMs: 195,
+                        lead: [1046.50, 987.77, 1046.50, 783.99, 880.00, 783.99, 659.25, 523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50, 0],
+                        bass: [261.63, 196.00, 261.63, 196.00, 220.00, 164.81, 220.00, 164.81, 174.61, 130.81, 196.00, 146.83, 220.00, 246.94, 261.63, 0]
+                    }
+                }
+            },
+            {
+                id: 'chill',
+                name: 'Calma',
+                waveLead: 'sine',
+                waveBass: 'sine',
+                tracks: {
+                    habitat: {
+                        tempoMs: 440,
+                        lead: [523.25, 0, 493.88, 0, 440.00, 0, 392.00, 0, 349.23, 0, 392.00, 0, 440.00, 0, 523.25, 0],
+                        bass: [130.81, 0, 196.00, 0, 110.00, 0, 164.81, 0, 87.31, 0, 130.81, 0, 98.00, 0, 130.81, 0]
+                    },
+                    adventure: {
+                        tempoMs: 360,
+                        lead: [659.25, 0, 587.33, 523.25, 587.33, 0, 659.25, 783.99, 659.25, 0, 523.25, 440.00, 493.88, 0, 523.25, 0],
+                        bass: [130.81, 196.00, 146.83, 220.00, 164.81, 246.94, 130.81, 196.00, 174.61, 261.63, 110.00, 164.81, 196.00, 246.94, 130.81, 0]
+                    },
+                    arcade: {
+                        tempoMs: 260,
+                        lead: [523.25, 659.25, 783.99, 987.77, 1046.50, 987.77, 783.99, 659.25, 587.33, 698.46, 880.00, 1046.50, 987.77, 783.99, 659.25, 0],
+                        bass: [130.81, 196.00, 130.81, 196.00, 110.00, 164.81, 110.00, 164.81, 146.83, 220.00, 146.83, 220.00, 196.00, 246.94, 130.81, 0]
+                    }
+                }
+            }
+        ];
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if (musicEnabled && !musicTimer) startMusicLoop();
+        }
+
+        function cycleMusicStyle() {
+            initAudio();
+            currentMusicStyleIndex = (currentMusicStyleIndex + 1) % MUSIC_STYLES.length;
+            const style = MUSIC_STYLES[currentMusicStyleIndex];
+            document.getElementById('music-style-name').textContent = style.name;
+            musicStep = 0;
+            if (!musicEnabled) {
+                toggleMusic();
+            } else {
+                startMusicLoop();
+            }
+            playTone(659.25, 'sine', 0.1, 0.15);
+        }
+
+        function setMusicTheme(theme) {
+            if (currentMusicTheme === theme) return;
+            currentMusicTheme = theme;
+            musicStep = 0;
+            if (musicEnabled) {
+                stopMusicLoop();
+                startMusicLoop();
+            }
+        }
+
+        function startMusicLoop() {
+            stopMusicLoop();
+            if (!musicEnabled) return;
+            const style = MUSIC_STYLES[currentMusicStyleIndex] || MUSIC_STYLES[0];
+            const track = style.tracks[currentMusicTheme] || style.tracks.habitat;
+            const leadVol = style.waveLead === 'square' ? 0.028 : 0.055;
+
+            musicTimer = setInterval(() => {
+                if (!musicEnabled || !audioCtx || audioCtx.state !== 'running') return;
+                const idx = musicStep % track.lead.length;
+                const leadNote = track.lead[idx];
+                const bassNote = track.bass[idx];
+
+                if (leadNote > 0) {
+                    playMusicNote(leadNote, style.waveLead, (track.tempoMs / 1000) * 0.85, leadVol);
+                }
+                if (bassNote > 0) {
+                    playMusicNote(bassNote, style.waveBass, (track.tempoMs / 1000) * 0.9, 0.065);
+                }
+                musicStep++;
+            }, track.tempoMs);
+        }
+
+        function stopMusicLoop() {
+            if (musicTimer) {
+                clearInterval(musicTimer);
+                musicTimer = null;
+            }
+        }
+
+        function playMusicNote(freq, type, duration, volume) {
+            try {
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            } catch (e) {}
+        }
+
+        function toggleMusic() {
+            musicEnabled = !musicEnabled;
+            const icon = document.getElementById('music-icon');
+            const label = document.getElementById('music-label');
+            const btn = document.getElementById('music-toggle');
+
+            if (musicEnabled) {
+                initAudio();
+                startMusicLoop();
+                icon.textContent = '🎵';
+                label.textContent = 'Música: ON';
+                btn.classList.remove('opacity-65');
+            } else {
+                stopMusicLoop();
+                icon.textContent = '🔇';
+                label.textContent = 'Música: OFF';
+                btn.classList.add('opacity-65');
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) {
+                initAudio();
+                playTone(523.25, 'sine', 0.1, 0.15);
+            }
+        }
+
+        function playTone(freq, type, duration, volume = 0.2, delay = 0) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        function playCorrectSound(streak) {
+            const boost = Math.min(streak * 25, 200);
+            playTone(523.25 + boost, 'triangle', 0.14, 0.22, 0);
+            playTone(659.25 + boost, 'triangle', 0.14, 0.22, 0.08);
+            playTone(783.99 + boost, 'sine', 0.28, 0.25, 0.16);
+        }
+
+        function playWrongSound() {
+            playTone(250, 'sawtooth', 0.18, 0.14, 0);
+            playTone(190, 'sawtooth', 0.28, 0.14, 0.14);
+        }
+
+        function playVictorySound() {
+            [523.25, 659.25, 783.99, 1046.50].forEach((n, idx) => playTone(n, 'triangle', 0.25, 0.22, idx * 0.11));
+        }
+
+        /* =====================================================================
+           4. LÓGICA PRINCIPAL DE AVENTURA Y MULTIDINÁMICAS
+           ===================================================================== */
+        let selectedMode = 'mixed';
+        let selectedLength = 20;
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let maxStreak = 0;
+        let lives = 1;
+        let revivesUsed = 0;
+        const MAX_REVIVES = 2;
+        const REVIVE_COST = 100;
+        let correctCount = 0;
+        let wrongAnswersLog = [];
+        let answeredCurrent = false;
+
+        // Estado específico de Builder
+        let builderSelectedIndices = [];
+        let builderShuffledWords = [];
+
+        // Estado específico de Arcade Catcher
+        let arcadeInterval = null;
+        let arcadeSpawnInterval = null;
+        let arcadePlayerX = 45; // porcentaje 0-88
+        let arcadeCaughtCount = 0;
+        let arcadeTimeLeft = 15;
+
+        function mountQuokkas() {
+            const template = document.getElementById('quokka-svg-template');
+            ['start-quokka-slot', 'game-quokka-slot', 'end-quokka-slot'].forEach(slotId => {
+                const slot = document.getElementById(slotId);
+                if (slot) {
+                    slot.innerHTML = '';
+                    slot.appendChild(template.content.cloneNode(true));
+                }
+            });
+            applyAccessoriesToAllQuokkas();
+        }
+
+        function animateGameQuokka(state) {
+            const quokka = document.querySelector('#game-quokka-slot .quokka-root');
+            if (!quokka) return;
+            quokka.classList.remove('quokka-idle', 'quokka-jump', 'quokka-sad');
+            void quokka.offsetWidth;
+            quokka.classList.add(state === 'jump' ? 'quokka-jump' : state === 'sad' ? 'quokka-sad' : 'quokka-idle');
+            setTimeout(() => {
+                quokka.classList.remove('quokka-jump', 'quokka-sad');
+                quokka.classList.add('quokka-idle');
+            }, 680);
+        }
+
+        function selectMode(mode) {
+            selectedMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('border-amber-600', 'bg-amber-50');
+                btn.classList.add('border-slate-200', 'bg-white');
+            });
+            const activeBtn = document.getElementById(`mode-${mode}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-slate-200', 'bg-white');
+                activeBtn.classList.add('border-amber-600', 'bg-amber-50');
+            }
+            playTone(440, 'sine', 0.08, 0.12);
+        }
+
+        function selectLength(len) {
+            selectedLength = len;
+            document.querySelectorAll('.len-btn').forEach(btn => {
+                btn.className = 'len-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 border-slate-300 bg-white text-slate-700 hover:border-emerald-400 transition cursor-pointer';
+            });
+            const activeLen = document.getElementById(`len-${len}`);
+            if (activeLen) {
+                activeLen.className = 'len-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 border-emerald-600 bg-emerald-600 text-white transition cursor-pointer';
+            }
+            playTone(520, 'sine', 0.08, 0.12);
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startGame() {
+            initAudio();
+            stopArcadeTimers();
+            setMusicTheme('adventure');
+
+            let pool = CHALLENGES_DB;
+            if (selectedMode === 'builder') pool = CHALLENGES_DB.filter(q => q.mode === 'builder');
+            else if (selectedMode === 'hunter') pool = CHALLENGES_DB.filter(q => q.mode === 'hunter');
+            else if (selectedMode === 'catcher') pool = CHALLENGES_DB.filter(q => q.mode === 'catcher');
+
+            // Si el modo específico tiene menos preguntas que selectedLength, repetimos mezclando sin consecutivos
+            let shuffled = shuffleArray(pool);
+            while (shuffled.length < selectedLength) {
+                shuffled = shuffled.concat(shuffleArray(pool));
+            }
+            activeQuestions = shuffled.slice(0, selectedLength);
+
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+            maxStreak = 0;
+            lives = 1;
+            revivesUsed = 0;
+            correctCount = 0;
+            leavesEarnedInRun = 0;
+            wrongAnswersLog = [];
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('hud-panel').classList.remove('hidden');
+
+            updateHUD();
+            renderChallenge();
+        }
+
+        function returnToMenu() {
+            stopArcadeTimers();
+            setMusicTheme('habitat');
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('hud-panel').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            renderAccessoriesUI();
+            applyAccessoriesToAllQuokkas();
+        }
+
+        function getMultiplier(s) {
+            if (s >= 6) return 3;
+            if (s >= 4) return 2;
+            if (s >= 2) return 1.5;
+            return 1;
+        }
+
+        function updateHUD() {
+            const revivesLeft = MAX_REVIVES - revivesUsed;
+            document.getElementById('lives-container').textContent = lives > 0 ? `❤️ (💖x${revivesLeft})` : '💔';
+            document.getElementById('streak-count').textContent = streak;
+            document.getElementById('multiplier-badge').textContent = `${getMultiplier(streak)}x`;
+            document.getElementById('score-display').textContent = score;
+
+            const streakBadge = document.getElementById('streak-badge');
+            const streakIcon = document.getElementById('streak-icon');
+            if (streak >= 4) {
+                streakBadge.className = "flex items-center gap-1.5 bg-gradient-to-r from-rose-500 to-orange-500 text-white px-3 py-1.5 rounded-2xl shadow-lg border-2 border-yellow-300 scale-105 transition-all";
+                document.getElementById('streak-count').className = "font-display font-bold text-lg text-white";
+                streakIcon.classList.add('streak-flame');
+            } else {
+                streakBadge.className = "flex items-center gap-1.5 bg-gradient-to-r from-amber-100 to-orange-100 px-3 py-1.5 rounded-2xl shadow-md border-2 border-orange-300 transition-all";
+                document.getElementById('streak-count').className = "font-display font-bold text-lg text-orange-600";
+                if (streak >= 2) streakIcon.classList.add('streak-flame');
+                else streakIcon.classList.remove('streak-flame');
+            }
+        }
+
+        function renderChallenge() {
+            stopArcadeTimers();
+            answeredCurrent = false;
+            const q = activeQuestions[currentIndex];
+            const total = activeQuestions.length;
+
+            // Barra de progreso y paradas temáticas de Rottnest Island
+            const pct = Math.round(((currentIndex + 1) / total) * 100);
+            document.getElementById('progress-text').textContent = `Reto ${currentIndex + 1} de ${total}`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('trail-marker').style.left = `calc(${pct}% - 10px)`;
+
+            const landmarkEl = document.getElementById('landmark-label');
+            if (pct <= 25) landmarkEl.textContent = '🌲 Campamento Inicial';
+            else if (pct <= 50) landmarkEl.textContent = '🌿 Bosque de Eucaliptos';
+            else if (pct <= 75) landmarkEl.textContent = '🦩 Laguna Rosa';
+            else landmarkEl.textContent = '🗼 Faro Wadjemup';
+
+            document.getElementById('dynamic-badge').textContent = q.label;
+            document.getElementById('hint-box').classList.add('hidden');
+            document.getElementById('feedback-panel').classList.add('hidden');
+            document.getElementById('revive-btn').classList.add('hidden');
+
+            // Ocultar todas las vistas de dinámicas
+            ['view-builder', 'view-hunter', 'view-quiz', 'view-catcher'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            });
+
+            if (q.mode === 'builder') {
+                setMusicTheme('adventure');
+                renderBuilderMode(q);
+            } else if (q.mode === 'hunter') {
+                setMusicTheme('adventure');
+                renderHunterMode(q);
+            } else if (q.mode === 'catcher') {
+                setMusicTheme('arcade');
+                renderCatcherMode(q);
+            } else {
+                setMusicTheme('adventure');
+                renderQuizMode(q);
+            }
+        }
+
+        function showGrammarHint() {
+            const q = activeQuestions[currentIndex];
+            const box = document.getElementById('hint-box');
+            box.textContent = `💡 Pista de Koko: ${q.hint}`;
+            box.classList.remove('hidden');
+            playTone(600, 'sine', 0.1, 0.1);
+        }
+
+        /* --- RENDER DINÁMICA A: SENTENCE BUILDER --- */
+        function renderBuilderMode(q) {
+            const view = document.getElementById('view-builder');
+            view.classList.remove('hidden');
+            view.classList.add('flex');
+            document.getElementById('builder-translation').textContent = `Traduce: "${q.translation}"`;
+            document.getElementById('quokka-message').textContent = "¡Toca las piedras mágicas en orden para construir la oración! 🪨";
+
+            builderSelectedIndices = [];
+            builderShuffledWords = shuffleArray(q.words.map((word, idx) => ({ word, origIdx: idx })));
+            updateBuilderUI();
+        }
+
+        function updateBuilderUI() {
+            const answerZone = document.getElementById('builder-answer-zone');
+            const wordBank = document.getElementById('builder-word-bank');
+            answerZone.innerHTML = '';
+            wordBank.innerHTML = '';
+
+            if (builderSelectedIndices.length === 0) {
+                answerZone.innerHTML = '<span class="text-xs text-amber-700/70 font-bold italic">Toca las piedras de abajo en orden...</span>';
+            } else {
+                builderSelectedIndices.forEach((shuffledIdx, pos) => {
+                    const item = builderShuffledWords[shuffledIdx];
+                    const chip = document.createElement('button');
+                    chip.className = 'word-stone px-3.5 py-2 bg-amber-500 text-white font-display font-bold text-base rounded-xl cursor-pointer';
+                    chip.textContent = item.word;
+                    chip.disabled = answeredCurrent;
+                    chip.onclick = () => {
+                        if (answeredCurrent) return;
+                        builderSelectedIndices.splice(pos, 1);
+                        playTone(380, 'sine', 0.08, 0.12);
+                        updateBuilderUI();
+                    };
+                    answerZone.appendChild(chip);
+                });
+            }
+
+            builderShuffledWords.forEach((item, idx) => {
+                const isUsed = builderSelectedIndices.includes(idx);
+                const btn = document.createElement('button');
+                btn.className = `word-stone px-4 py-2.5 rounded-xl font-display font-bold text-base border-2 cursor-pointer ${
+                    isUsed
+                        ? 'bg-slate-100 border-slate-200 text-slate-300 opacity-40 cursor-not-allowed'
+                        : 'bg-white border-slate-300 text-slate-800 hover:bg-amber-50'
+                }`;
+                btn.textContent = item.word;
+                btn.disabled = isUsed || answeredCurrent;
+                btn.onclick = () => {
+                    if (isUsed || answeredCurrent) return;
+                    builderSelectedIndices.push(idx);
+                    playTone(520 + builderSelectedIndices.length * 40, 'sine', 0.08, 0.14);
+                    updateBuilderUI();
+                };
+                wordBank.appendChild(btn);
+            });
+        }
+
+        function clearBuilder() {
+            if (answeredCurrent) return;
+            builderSelectedIndices = [];
+            updateBuilderUI();
+        }
+
+        function checkBuilderAnswer() {
+            if (answeredCurrent) return;
+            const q = activeQuestions[currentIndex];
+            if (builderSelectedIndices.length !== q.words.length) {
+                document.getElementById('quokka-message').textContent = "¡Aún faltan piedras por colocar en el sendero! 🐾";
+                playTone(300, 'sine', 0.1, 0.15);
+                return;
+            }
+            const userSentence = builderSelectedIndices.map(i => builderShuffledWords[i].word).join(' ');
+            const correctSentence = q.words.join(' ');
+            const isCorrect = userSentence === correctSentence;
+
+            resolveChallenge(isCorrect, correctSentence, q.explanation);
+        }
+
+        /* --- RENDER DINÁMICA B: ERROR HUNTER --- */
+        function renderHunterMode(q) {
+            const view = document.getElementById('view-hunter');
+            view.classList.remove('hidden');
+            view.classList.add('flex');
+            document.getElementById('hunter-translation').textContent = `(${q.translation})`;
+            document.getElementById('quokka-message').textContent = "¡Saca tu lupa! Toca la palabra que tiene un error gramatical 🔍";
+
+            const container = document.getElementById('hunter-words-container');
+            container.innerHTML = '';
+
+            q.words.forEach((word, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'hunter-word-btn btn-3d px-4 py-2.5 bg-white hover:bg-rose-100 border-2 border-slate-300 hover:border-rose-400 rounded-2xl font-display font-bold text-lg sm:text-xl text-slate-800 cursor-pointer';
+                btn.textContent = word;
+                btn.onclick = () => {
+                    if (answeredCurrent) return;
+                    const isCorrect = idx === q.errorIndex;
+                    document.querySelectorAll('.hunter-word-btn').forEach((b, bIdx) => {
+                        b.disabled = true;
+                        if (bIdx === q.errorIndex) {
+                            b.className = 'px-4 py-2.5 bg-emerald-500 text-white border-2 border-emerald-700 rounded-2xl font-display font-bold text-lg sm:text-xl';
+                            b.textContent = `${word} ➜ ${q.correction}`;
+                        } else if (bIdx === idx && !isCorrect) {
+                            b.className = 'px-4 py-2.5 bg-rose-500 text-white border-2 border-rose-700 rounded-2xl font-display font-bold text-lg sm:text-xl';
+                        } else {
+                            b.classList.add('opacity-50');
+                        }
+                    });
+                    const correctedFull = q.words.map((w, i) => i === q.errorIndex ? q.correction : w).join(' ');
+                    resolveChallenge(isCorrect, correctedFull, q.explanation);
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        /* --- RENDER DINÁMICA C: QUICK QUIZ --- */
+        function renderQuizMode(q) {
+            const view = document.getElementById('view-quiz');
+            view.classList.remove('hidden');
+            view.classList.add('flex');
+            document.getElementById('quiz-type-label').textContent = q.type;
+            document.getElementById('quiz-sentence').textContent = q.sentence;
+            document.getElementById('quiz-translation').textContent = `(${q.translation})`;
+            document.getElementById('quokka-message').textContent = "¡Lee el contexto y elige la opción perfecta! ⚡";
+
+            const grid = document.getElementById('quiz-options-grid');
+            grid.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn btn-3d flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50 hover:border-amber-400 text-left font-bold text-slate-700 text-base cursor-pointer';
+                btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 font-display font-bold text-sm flex items-center justify-center shrink-0">${letters[idx]}</span><span>${opt}</span>`;
+                btn.onclick = () => {
+                    if (answeredCurrent) return;
+                    const isCorrect = idx === q.correct;
+                    document.querySelectorAll('.quiz-opt-btn').forEach((b, bIdx) => {
+                        b.disabled = true;
+                        if (bIdx === q.correct) b.classList.add('border-emerald-500', 'bg-emerald-100', 'text-emerald-900');
+                        else if (bIdx === idx && !isCorrect) b.classList.add('border-rose-500', 'bg-rose-100', 'text-rose-900');
+                        else b.classList.add('opacity-50');
+                    });
+                    resolveChallenge(isCorrect, q.options[q.correct], q.explanation);
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        /* --- RENDER DINÁMICA D: MINI-JUEGO ARCADE (LLUVIA DE VERBOS) --- */
+        function renderCatcherMode(q) {
+            const view = document.getElementById('view-catcher');
+            view.classList.remove('hidden');
+            view.classList.add('flex');
+            document.getElementById('quokka-message').textContent = "¡Muévete rápido! Atrapa 5 hojas con Past Participles (gone, eaten, seen...) 🍃";
+
+            arcadePlayerX = 45;
+            arcadeCaughtCount = 0;
+            arcadeTimeLeft = 15;
+            document.getElementById('arcade-caught').textContent = '0';
+            document.getElementById('arcade-timer').textContent = '15';
+            document.getElementById('arcade-player').style.left = `${arcadePlayerX}%`;
+            document.getElementById('falling-leaves-layer').innerHTML = '';
+
+            // Control con el ratón dentro de la arena
+            const arena = document.getElementById('arcade-arena');
+            arena.onmousemove = (e) => {
+                if (answeredCurrent) return;
+                const rect = arena.getBoundingClientRect();
+                const relX = ((e.clientX - rect.left) / rect.width) * 100;
+                arcadePlayerX = Math.max(4, Math.min(84, relX - 6));
+                document.getElementById('arcade-player').style.left = `${arcadePlayerX}%`;
+            };
+
+            // Temporizador de 15 segundos
+            arcadeInterval = setInterval(() => {
+                if (answeredCurrent) return;
+                arcadeTimeLeft--;
+                document.getElementById('arcade-timer').textContent = arcadeTimeLeft;
+                if (arcadeTimeLeft <= 0) {
+                    stopArcadeTimers();
+                    const won = arcadeCaughtCount >= 5;
+                    resolveChallenge(won, '5 Past Participles atrapados', q.explanation);
+                }
+            }, 1000);
+
+            // Generador de hojas que caen
+            spawnArcadeLeaf(q);
+            arcadeSpawnInterval = setInterval(() => {
+                if (!answeredCurrent) spawnArcadeLeaf(q);
+            }, 1050);
+        }
+
+        function moveArcadePlayer(delta) {
+            if (answeredCurrent) return;
+            arcadePlayerX = Math.max(4, Math.min(84, arcadePlayerX + delta));
+            document.getElementById('arcade-player').style.left = `${arcadePlayerX}%`;
+        }
+
+        function spawnArcadeLeaf(q) {
+            const layer = document.getElementById('falling-leaves-layer');
+            if (!layer) return;
+
+            const isGood = Math.random() > 0.38;
+            const list = isGood ? q.goodVerbs : q.badVerbs;
+            const word = list[Math.floor(Math.random() * list.length)];
+
+            const leaf = document.createElement('div');
+            const startX = 8 + Math.random() * 76;
+            leaf.className = 'absolute px-3 py-1 rounded-full font-display font-bold text-xs sm:text-sm shadow-md border-2 bg-emerald-500 text-white border-emerald-700';
+            leaf.style.left = `${startX}%`;
+            leaf.style.top = '-28px';
+            leaf.textContent = `🍃 ${word}`;
+            layer.appendChild(leaf);
+
+            let posY = -28;
+            const fallStep = setInterval(() => {
+                if (answeredCurrent) {
+                    clearInterval(fallStep);
+                    leaf.remove();
+                    return;
+                }
+                posY += 4.2;
+                leaf.style.top = `${posY}px`;
+
+                // Detección de colisión con Koko (parte inferior)
+                if (posY >= 175 && posY <= 225 && Math.abs(startX - arcadePlayerX) < 15) {
+                    clearInterval(fallStep);
+                    leaf.remove();
+                    if (isGood) {
+                        arcadeCaughtCount++;
+                        document.getElementById('arcade-caught').textContent = arcadeCaughtCount;
+                        playTone(620 + arcadeCaughtCount * 60, 'sine', 0.12, 0.2);
+                        if (arcadeCaughtCount >= 5) {
+                            stopArcadeTimers();
+                            resolveChallenge(true, '¡5 Past Participles atrapados!', q.explanation);
+                        }
+                    } else {
+                        playWrongSound();
+                        document.getElementById('quokka-message').textContent = `¡Ups! "${word}" es pasado simple, busca el participio pasado ⚠️`;
+                    }
+                } else if (posY > 255) {
+                    clearInterval(fallStep);
+                    leaf.remove();
+                }
+            }, 30);
+        }
+
+        function stopArcadeTimers() {
+            if (arcadeInterval) clearInterval(arcadeInterval);
+            if (arcadeSpawnInterval) clearInterval(arcadeSpawnInterval);
+            arcadeInterval = null;
+            arcadeSpawnInterval = null;
+        }
+
+        // Control por teclado para el mini-juego arcade
+        window.addEventListener('keydown', (e) => {
+            if (document.getElementById('view-catcher').classList.contains('hidden')) return;
+            if (e.key === 'ArrowLeft') moveArcadePlayer(-12);
+            if (e.key === 'ArrowRight') moveArcadePlayer(12);
+        });
+
+        /* --- RESOLUCIÓN UNIFICADA DE RETOS Y RACHA --- */
+        function resolveChallenge(isCorrect, correctText, explanation) {
+            answeredCurrent = true;
+            const q = activeQuestions[currentIndex];
+            const panel = document.getElementById('feedback-panel');
+            const title = document.getElementById('feedback-title');
+            const exp = document.getElementById('feedback-explanation');
+            const emoji = document.getElementById('feedback-emoji');
+            const nextBtn = document.getElementById('next-btn');
+            const reviveBtn = document.getElementById('revive-btn');
+
+            if (isCorrect) {
+                streak++;
+                correctCount++;
+                if (streak > maxStreak) maxStreak = streak;
+
+                const mult = getMultiplier(streak);
+                const pts = Math.round(100 * mult);
+                score += pts;
+
+                // Ganar hojas de eucalipto (bonus extra si hay racha)
+                const leavesWon = streak >= 3 ? 2 : 1;
+                eucalyptusLeaves += leavesWon;
+                leavesEarnedInRun += leavesWon;
+                updateGlobalStatsUI();
+
+                playCorrectSound(streak);
+                animateGameQuokka('jump');
+                if (streak === 2 || streak === 4 || streak === 6) launchConfetti(30);
+
+                panel.className = 'mt-4 p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-emerald-950 card-animate';
+                emoji.textContent = streak >= 3 ? '🔥' : '🎉';
+                title.textContent = `¡Correcto! +${pts} pts y +${leavesWon} 🌿 ${streak >= 2 ? `(¡Racha x${streak}!)` : ''}`;
+                exp.textContent = explanation;
+                document.getElementById('quokka-message').textContent =
+                    streak >= 3 ? `¡Racha de ${streak} seguidas! ¡Somos imparables! 🔥🤎` : '¡Genial! ¡Ganamos hojas de eucalipto! 🌿';
+
+                reviveBtn.classList.add('hidden');
+                nextBtn.className = 'btn-3d flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-base sm:text-lg rounded-xl cursor-pointer';
+                nextBtn.textContent = currentIndex === activeQuestions.length - 1
+                    ? '¡Llegar al Templo Dorado! 🏆'
+                    : 'Siguiente reto ➡️';
+            } else {
+                streak = 0;
+                lives = 0;
+                wrongAnswersLog.push({
+                    label: q.label,
+                    correctAnswer: correctText,
+                    explanation: explanation
+                });
+
+                playWrongSound();
+                animateGameQuokka('sad');
+
+                const revivesLeft = MAX_REVIVES - revivesUsed;
+                const canRevive = revivesLeft > 0 && score >= REVIVE_COST;
+
+                panel.className = 'mt-4 p-4 rounded-2xl border-2 border-rose-400 bg-rose-50 text-rose-950 card-animate';
+                emoji.textContent = '💔';
+                title.textContent = `¡Has fallado este reto! Respuesta: ${correctText}`;
+
+                if (canRevive) {
+                    exp.textContent = `${explanation} — No puedes avanzar al siguiente reto sin superar este. ¡Usa 100 puntos para revivir y reintentarlo!`;
+                    reviveBtn.classList.remove('hidden');
+                    reviveBtn.textContent = `💖 Revivir (-${REVIVE_COST} ⭐) • Quedan ${revivesLeft}`;
+                    document.getElementById('quokka-message').textContent = `¡Oh no! Tropiezo en el sendero 💔 ¿Usas 100 pts para revivir?`;
+                } else if (revivesLeft <= 0) {
+                    exp.textContent = `${explanation} — Ya utilizaste tus 2 oportunidades de revivir en esta expedición.`;
+                    reviveBtn.classList.add('hidden');
+                    document.getElementById('quokka-message').textContent = '¡Ya agotaste tus 2 oportunidades de revivir! 🎒';
+                } else {
+                    exp.textContent = `${explanation} — Necesitas al menos ${REVIVE_COST} puntos para revivir (tienes ${score} ⭐).`;
+                    reviveBtn.classList.add('hidden');
+                    document.getElementById('quokka-message').textContent = '¡No tienes suficientes puntos para revivir! 💔';
+                }
+
+                // Si perdió, el botón principal ya NO avanza al siguiente reto: termina la expedición
+                nextBtn.className = 'btn-3d flex-1 py-3 bg-rose-600 hover:bg-rose-700 text-white font-display font-bold text-base sm:text-lg rounded-xl cursor-pointer';
+                nextBtn.textContent = 'Finalizar expedición 📊';
+            }
+
+            updateHUD();
+            panel.classList.remove('hidden');
+        }
+
+        function revivePlayer() {
+            const revivesLeft = MAX_REVIVES - revivesUsed;
+            if (revivesLeft <= 0 || score < REVIVE_COST) return;
+
+            score -= REVIVE_COST;
+            revivesUsed++;
+            lives = 1;
+
+            playVictorySound();
+            animateGameQuokka('jump');
+            launchConfetti(20);
+            updateHUD();
+
+            // Reintentar el mismo reto actual (sin pasar al siguiente)
+            renderChallenge();
+            document.getElementById('quokka-message').textContent =
+                `¡Koko ha revivido! 💖 Te queda${MAX_REVIVES - revivesUsed === 1 ? '' : 'n'} ${MAX_REVIVES - revivesUsed} oportunidad${MAX_REVIVES - revivesUsed === 1 ? '' : 'es'} de revivir.`;
+        }
+
+        function nextQuestion() {
+            if (lives <= 0) {
+                finishGame();
+                return;
+            }
+            if (currentIndex >= activeQuestions.length - 1) finishGame();
+            else {
+                currentIndex++;
+                renderChallenge();
+            }
+        }
+
+        function finishGame() {
+            stopArcadeTimers();
+            setMusicTheme('habitat');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-max-streak').textContent = maxStreak;
+            document.getElementById('final-leaves').textContent = `+${leavesEarnedInRun}`;
+
+            if (lives > 0) {
+                document.getElementById('end-title').textContent = '¡Expedición Completada! 🏆';
+                document.getElementById('end-subtitle').textContent = '¡Koko recolectó hojas de eucalipto y dominó el Present Perfect contigo!';
+                playVictorySound();
+                launchConfetti(55);
+            } else {
+                document.getElementById('end-title').textContent = '¡Buen Intento, Explorador! 🌿';
+                document.getElementById('end-subtitle').textContent = 'Regresa al hábitat para alimentar a Koko o intenta otra expedición.';
+            }
+
+            const reviewSection = document.getElementById('review-section');
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            if (wrongAnswersLog.length > 0) {
+                reviewSection.classList.remove('hidden');
+                wrongAnswersLog.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'bg-white p-2.5 rounded-xl border border-rose-200';
+                    li.innerHTML = `<div class="font-bold text-emerald-700">✔ ${item.correctAnswer}</div><div class="text-slate-600 mt-0.5">${item.explanation}</div>`;
+                    reviewList.appendChild(li);
+                });
+            } else {
+                reviewSection.classList.add('hidden');
+            }
+        }
+
+        function launchConfetti(amount = 35) {
+            const colors = ['#9C6B43', '#2ecc71', '#f39c12', '#e74c3c', '#3498db'];
+            for (let i = 0; i < amount; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+                piece.style.animationDuration = (Math.random() * 1.8 + 1.5) + 's';
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 3500);
+            }
+        }
+
+        window.onload = function () {
+            mountQuokkas();
+            renderAccessoriesUI();
+            updateGlobalStatsUI();
+            // Activa la música automáticamente en la primera interacción del usuario con la página
+            document.body.addEventListener('pointerdown', () => initAudio(), { once: true });
+        };
+    </script>
+</body>
+</html>
